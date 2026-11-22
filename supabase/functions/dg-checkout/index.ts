@@ -116,18 +116,34 @@ function cleanCode(c: unknown): string | null {
   return s.length >= 3 && s.length <= 32 ? s : null;
 }
 
-// Looks up an active promotion code and returns {id, amount_off_cents}
+// Looks up an active promotion code. Newer Stripe API versions put the coupon id under
+// promotion.coupon instead of an expanded coupon object, so fetch the coupon when needed.
+// applies_to lists the Stripe product ids the coupon is limited to (empty = any product).
 async function lookupPromo(sk: string, code: string) {
+  const auth = { headers: { Authorization: `Bearer ${sk}` } };
   const res = await fetch(
     `https://api.stripe.com/v1/promotion_codes?code=${encodeURIComponent(code)}&active=true&limit=1`,
-    { headers: { Authorization: `Bearer ${sk}` } },
+    auth,
   );
   const out = await res.json();
   const pc = out?.data?.[0];
   if (!pc) return null;
-  const amountOff = pc.coupon?.amount_off ?? 0;
-  const percentOff = pc.coupon?.percent_off ?? null;
-  return { id: pc.id, code: pc.code, amountOff, percentOff };
+  const couponId = typeof pc.coupon === "string" ? pc.coupon
+    : pc.coupon?.id ?? (typeof pc.promotion?.coupon === "string" ? pc.promotion.coupon : pc.promotion?.coupon?.id);
+  if (!couponId) return null;
+  const cres = await fetch(
+    `https://api.stripe.com/v1/coupons/${encodeURIComponent(couponId)}?expand[]=applies_to`,
+    auth,
+  );
+  const coupon = await cres.json();
+  if (!cres.ok || coupon.valid === false) return null;
+  return {
+    id: pc.id,
+    code: pc.code,
+    amountOff: coupon.amount_off ?? 0,
+    percentOff: coupon.percent_off ?? null,
+    products: (coupon.applies_to?.products ?? []) as string[],
+  };
 }
 
 // Stores a client-supplied "photo" data URL (data:image/...;base64,....) in the dg-art
@@ -165,7 +181,7 @@ Deno.serve(async (req: Request) => {
   if (typeof body.lookup_session_id === "string" && body.lookup_session_id.startsWith("cs_")) {
     const { data: order } = await supabase
       .from("dg_orders")
-      .select("product, style, preview_url, status")
+      .select("product, style, preview_url, status, price_cents")
       .eq("stripe_session_id", body.lookup_session_id.slice(0, 120))
       .single();
     if (!order) return json({ error: "Unknown order" }, 404);
@@ -203,6 +219,7 @@ Deno.serve(async (req: Request) => {
       code: promo.code,
       amount_off: promo.amountOff / 100,
       percent_off: promo.percentOff,
+      ties_only: promo.products.length > 0,
     });
   }
 
@@ -242,6 +259,10 @@ Deno.serve(async (req: Request) => {
   if (code) {
     promo = await lookupPromo(sk, code);
     if (!promo) return json({ error: "That code means nothing to the atelier." }, 400);
+    // A product-restricted coupon (e.g. YUD, ties only) would make Stripe reject the session.
+    if (promo.products.length && !(tie && promo.products.includes(tie[2]))) {
+      return json({ error: `${promo.code} only works on Parsha Ties.` }, 400);
+    }
   }
 
   const baseCents = PRICES[product].cents + (digital ? DIGITAL_CENTS : 0);

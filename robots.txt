@@ -1,0 +1,23 @@
+# Search and AI answer engines are welcome: they are how buyers find our prices.
+User-agent: *
+Allow: /
+Disallow: /deck-ready.html
+Disallow: /tgc-connected.html
+
+# Named explicitly so a future blanket rule can't shut them out by accident.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+Disallow: /deck-ready.html
+Disallow: /tgc-connected.html
+
+Sitemap: https://doppelgifter.com/sitemap.xml

@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="DoppelGifter turns a photo into a Renaissance portrait (or cartoon, glamour shot, marble bust) on mugs, tees, posters, blankets, and a playing-card deck.">
+<meta name="description" content="DoppelGifter turns one photo into a Renaissance portrait (or cartoon, glamour shot, marble bust) on mugs ($29.99), tees, posters, blankets, framed prints, phone cases and a 54-card custom charades deck. Free preview, $4.99 US shipping.">
 <link rel="preconnect" href="https://knbyyykfwwlgnizutqyb.supabase.co" crossorigin>
+<link rel="canonical" href="https://doppelgifter.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DoppelGifter">
+<meta property="og:title" content="DoppelGifter — Their face. On stuff.">
+<meta property="og:description" content="Turn one photo into a Renaissance portrait on a mug, tee, poster, blanket or charades deck. Free preview; mugs from $29.99.">
+<meta property="og:url" content="https://doppelgifter.com/">
+<meta property="og:image" content="https://doppelgifter.com/ads/ad-feed-hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://doppelgifter.com/#org", "name": "DoppelGifter", "url": "https://doppelgifter.com/", "email": "hello@doppelgifter.com", "logo": "https://doppelgifter.com/demo/renaissance-art.png", "description": "Custom AI portrait gifts made from one photo: mugs, tees, posters, blankets, framed prints, phone cases and a custom charades deck. Plus Parsha Ties, a necktie for every Torah portion."}, {"@type": "WebSite", "@id": "https://doppelgifter.com/#site", "name": "DoppelGifter", "url": "https://doppelgifter.com/", "publisher": {"@id": "https://doppelgifter.com/#org"}}, {"@type": "Product", "name": "Custom portrait gift from a photo", "description": "Upload one photo; DoppelGifter paints the person as a Renaissance noble, cartoon, glamour shot or marble bust and prints it on a mug, tee, poster, blanket, framed print, phone case or charades deck. Free preview.", "image": "https://doppelgifter.com/demo/mug.jpg", "brand": {"@type": "Brand", "name": "DoppelGifter"}, "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": "29.99", "highPrice": "119.00", "offerCount": 8, "url": "https://doppelgifter.com/pricing/", "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "4.99", "currency": "USD"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "US"}}}}]}</script>
 <!-- Ad pixels: paste each platform's base code here when the account exists.
      The site already fires the conversion events once the pixel object exists:
        Meta   → fbq("track", "Purchase")
@@ -311,7 +320,7 @@
   <div class="card">
     <div id="heroRow">
       <div id="heroCopy">
-        <div class="qnum">Est. today · Ships worldwide-ish</div>
+        <div class="qnum">Est. today · Ships across the US</div>
         <h1>Their face.<br>On stuff.</h1>
         <p class="lede">Upload one photo of your favorite face, pick an absurd art style, and we'll immortalize them on a mug before they can legally object. <em>The perfect gift for someone who has everything except humility.</em></p>
         <div class="actions">
@@ -572,11 +581,13 @@
           <span><b>Add the Digital Masterpiece file — $9.99.</b> Full-resolution download, delivered instantly by email. For framing, phone wallpapers, and tasteful gloating.</span>
         </label>
         <button class="btn finebtn" id="payBtn">Pay & immortalize — <span id="payPrice">$29.98</span></button>
-        <p class="hint" id="paidNote" style="display:none;">🎉 This is the prototype — no card was harmed. In production this is Stripe Checkout → webhook → Printify order. You sleep; the mug ships.</p>
+        <p class="hint" id="paidNote" style="display:none;"></p>
       </div>
     </div>
   </div>
 </section>
+
+<footer style="text-align:center;padding:24px 16px 40px;color:var(--ink-soft);font-size:14px;">DoppelGifter · <a href="/pricing/" style="color:inherit">Prices &amp; shipping</a> · <a href="/parsha-ties/" style="color:inherit">Parsha Ties</a> · <a href="/scripture.html" style="color:inherit">The Scriptorium</a> · <a href="mailto:hello@doppelgifter.com" style="color:inherit">hello@doppelgifter.com</a></footer>
 
 <div id="atelierPill" hidden>
   <span class="pillring"></span>
@@ -588,7 +599,7 @@
 (function () {
   var steps = ["s0", "s1", "s2", "s3", "s4", "s5"];
   var cur = 0;
-  var state = { photo: null, style: "The Renaissance Noble", styleImg: null, gift: "The Ceremonial Mug", price: 24.99, caption: "", witty: null };
+  var state = { photo: null, style: "The Renaissance Noble", styleImg: null, gift: "The Ceremonial Mug", price: 29.99, caption: "", witty: null };
 
   var styleImgs = {};
 
@@ -800,7 +811,9 @@
       "One <b>" + state.gift + "</b>, bearing their likeness in the style of <b>" + state.style + "</b>.";
     var ship = 4.99;
     var dig = document.getElementById("digitalUp").checked ? 9.99 : 0;
-    var rev = Math.max(0.5, state.price + ship + dig - (state.promoOff || 0));
+    var items = state.price + dig;
+    var off = state.promoPct ? items * state.promoPct / 100 : Math.min(items, state.promoOff || 0);
+    var rev = Math.max(0.5, items - off + ship);
     var cogsRate = { "The Ceremonial Mug": 10.13, "The Monument Tee": 13.40, "The Heirloom Blanket": 22.05, "The Gallery Poster": 12.80, "The Parlour Deck": 13.69, "The Gallery Frame": 74.80, "The Collector's Print": 20.09, "The Pocket Shrine": 15.61 };
     var cogs = cogsRate[state.gift] || 11;
     var stripe = rev * 0.029 + 0.30;
@@ -1208,14 +1221,19 @@
       body: JSON.stringify({ action: "check_promo", promo: code })
     }).then(function (r) { return r.json(); }).then(function (d) {
       btn.disabled = false; btn.textContent = "Apply";
-      if (d.valid) {
+      if (d.valid && d.ties_only) {
+        state.promoOff = 0; state.promoPct = 0; state.promoCode = null;
+        note.innerHTML = "<b>" + d.code + "</b> only works on <a href=\"/parsha-ties/\" style=\"color:inherit\">Parsha Ties</a>.";
+        renderSummary();
+      } else if (d.valid) {
         state.promoOff = d.amount_off || 0;
+        state.promoPct = d.percent_off || 0;
         state.promoCode = d.code;
         input.value = d.code;
-        note.innerHTML = "✓ <b>" + d.code + "</b> accepted — $" + d.amount_off.toFixed(2) + " off. Your connections have paid off.";
+        note.innerHTML = "✓ <b>" + d.code + "</b> accepted — " + (state.promoPct ? state.promoPct + "%" : "$" + state.promoOff.toFixed(2)) + " off. Your connections have paid off.";
         renderSummary();
       } else {
-        state.promoOff = 0; state.promoCode = null;
+        state.promoOff = 0; state.promoPct = 0; state.promoCode = null;
         note.textContent = "😔 " + (d.error || "Unknown code.");
         renderSummary();
       }
@@ -1315,13 +1333,18 @@
       var lo = JSON.parse(localStorage.dgLastOrder || "null");
       if (lo && lo.img) applyOrder(lo.img, lo.gift + " — " + lo.style);
     } catch (e) {}
-    var orderValue = state.price + 4.99;
-    if (typeof fbq === "function") {
-      try { fbq("track", "Purchase", { currency: "USD", value: orderValue }); } catch (e) {}
-    }
-    if (typeof ttq === "object" && ttq && typeof ttq.track === "function") {
-      try { ttq.track("CompletePayment", { currency: "USD", value: orderValue }); } catch (e) {}
-    }
+    // Report the purchase once per Stripe session, with the amount actually charged (the
+    // page reloads after checkout, so state.price no longer knows what was bought).
+    var trackPurchase = function (value) {
+      var key = "dgTracked:" + (new URLSearchParams(location.search).get("sid") || "");
+      try { if (localStorage[key]) return; localStorage[key] = "1"; } catch (e) {}
+      if (typeof fbq === "function") {
+        try { fbq("track", "Purchase", { currency: "USD", value: value }); } catch (e) {}
+      }
+      if (typeof ttq === "object" && ttq && typeof ttq.track === "function") {
+        try { ttq.track("CompletePayment", { currency: "USD", value: value }); } catch (e) {}
+      }
+    };
     var sid = new URLSearchParams(location.search).get("sid");
     var oid = new URLSearchParams(location.search).get("oid");
     if (sid) {
@@ -1330,6 +1353,7 @@
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + CONFIG.anon },
         body: JSON.stringify({ lookup_session_id: sid })
       }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d && typeof d.price_cents === "number") trackPurchase(d.price_cents / 100 + 4.99);
         if (d && d.preview_url) {
           applyOrder(d.preview_url, (GIFT_NAMES[d.product] || d.product) + " — " + d.style);
         }

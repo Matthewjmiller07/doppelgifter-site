@@ -1,0 +1,30 @@
+  :root { --ground:#F5F1E6; --ground-raise:#FDFBF4; --ink:#1E3329; --ink-soft:#52655B; --line:#D8D0BC; --gilt:#A87F1F; --seal:#B03A2E; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ground:#142720; --ground-raise:#1C332A; --ink:#EDE6D3; --ink-soft:#9FB0A4; --line:#2E4A3D; --gilt:#C8A028; --seal:#C4483B; }
+  }
+  :root[data-theme="dark"] { --ground:#142720; --ground-raise:#1C332A; --ink:#EDE6D3; --ink-soft:#9FB0A4; --line:#2E4A3D; --gilt:#C8A028; --seal:#C4483B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); line-height: 1.5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-family: "Palatino", "Iowan Old Style", "Book Antiqua", Georgia, serif; font-weight: 500; font-size: clamp(32px, 6vw, 46px); line-height: 1.1; margin: 4px 0 6px; }
+  .heb { font-family: "SBL Hebrew", "Taamey Frank CLM", "David", "Times New Roman", serif; direction: rtl; unicode-bidi: isolate; }
+  .heb.big { font-size: 28px; color: var(--ink-soft); text-align: left; }
+  a { color: inherit; }
+  #brandbar { text-align: center; padding: 16px 16px 0; }
+  #brandbar a { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; text-decoration: none; }
+  #brandbar b { color: var(--gilt); }
+  .crumbs { max-width: 1040px; margin: 18px auto 0; padding: 0 16px; font-size: 14px; color: var(--ink-soft); }
+  .tie { max-width: 1040px; margin: 0 auto; padding: 18px 16px 30px; display: grid; gap: 28px; grid-template-columns: 1fr; }
+  @media (min-width: 820px) { .tie { grid-template-columns: 1.1fr 1fr; } }
+  .gallery img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: var(--ground-raise); display: block; }
+  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .eyebrow { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--gilt); font-weight: 700; }
+  .blurb { font-size: 18px; color: var(--ink-soft); }
+  .price { font-size: 16px; margin: 14px 0 18px; }
+  .price b { font-size: 28px; color: var(--ink); }
+  code { background: var(--ground-raise); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; }
+  .buy { display: inline-block; background: var(--ink); color: var(--ground); text-decoration: none; padding: 14px 28px; border-radius: 999px; font-weight: 650; }
+  .specs { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 24px 0 0; font-size: 15px; }
+  .specs dt { color: var(--ink-soft); }
+  .specs dd { margin: 0; }
+  .pager { max-width: 1040px; margin: 0 auto; padding: 0 16px 24px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 15px; }
+  footer { text-align: center; padding: 24px 16px 40px; color: var(--ink-soft); font-size: 14px; border-top: 1px solid var(--line); }

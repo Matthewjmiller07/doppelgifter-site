@@ -1,0 +1,30 @@
+# DoppelGifter
+
+> DoppelGifter turns one photo of a person into an AI-painted portrait (Renaissance noble, cartoon, glamour shot or marble bust) and prints it on gifts: mugs, tees, posters, blankets, framed prints, phone cases and a 54-card custom charades deck where every card is their face. Previews are free; you pay only when you order. Ships to US addresses only, $4.99 flat shipping.
+
+## Prices (USD, November 2026)
+
+- The Ceremonial Mug: $29.99
+- The Monument Tee: $34.99
+- The Parlour Deck, 54-card custom charades deck: $39.99
+- The Pocket Shrine, tough phone case (iPhone 15/16/17, Galaxy S24): $39
+- The Collector's Print, 12×16 fine art: $44
+- The Gallery Poster: $44.99
+- The Heirloom Blanket: $64.99
+- The Gallery Frame, 12×16 matted and framed: $119
+- Digital Masterpiece file add-on: $9.99
+- Parsha Ties, one per weekly Torah portion: $33.32, or $29.99 with code YUD; free US shipping
+- Shipping: $4.99 flat per order, US only. Payment by card via Stripe.
+
+## Pages
+
+- [Prices & shipping](https://doppelgifter.com/pricing/): every price, shipping and payment details, FAQ
+- [Make a portrait gift](https://doppelgifter.com/): upload a photo, pick a style and a product, free preview
+- [The Parlour Deck](https://doppelgifter.com/charades.html): custom charades deck where every card shows one person's face
+- [Parsha Ties](https://doppelgifter.com/parsha-ties/): 54 neckties, one for every weekly Torah portion, each with its own page
+- [The Scriptorium](https://doppelgifter.com/scripture.html): micrography art in tiny Hebrew letters as prints, framed prints and phone cases
+- [About](https://doppelgifter.com/about.html)
+
+## Contact
+
+- hello@doppelgifter.com
