@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found — DoppelGifter</title>
+<style>body{font-family:Palatino,Georgia,serif;background:#F5F1E6;color:#1E3329;text-align:center;padding:18vh 20px}a{color:#A87F1F;font-weight:700}</style>
+<script>
+// Any spelling of Chanukah (Hanukkah, Chanuka, Hannukah, Xanuka, any capitalization, optional .html) goes to /chanuka/
+var p=location.pathname.replace(/^\/+|\/+$|\.html?$/gi,"").toLowerCase();
+if(/^(ch?|kh?|x|h)?h?[ao]n+(u|oo|ou)(k+|ck|c|q|kh|ch)h?(a|ah|e)?$/.test(p)||/^(ch?|kh?|x|h)?h?an+u?k{1,2}i{1,2}[ay]h?$/.test(p)||p==="menorah")
+  location.replace("/chanuka/"+location.search+location.hash);
+</script></head>
+<body><h1>Nothing here.</h1><p>Try the <a href="/">homepage</a> or the <a href="/chanuka/">Chanukah collection</a>.</p></body></html>
