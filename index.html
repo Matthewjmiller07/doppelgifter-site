@@ -87,6 +87,29 @@
     .step { transition: none !important; }
   }
 
+  /* Chanukah banner (home intro only; auto-hides after Chanukah or when dismissed) */
+  #chanukaBar { position: relative; z-index: 30; max-width: 980px; margin: 46px auto -34px; padding: 0 16px; }
+  #chanukaBar[hidden], body.notIntro #chanukaBar { display: none; }
+  #chanukaBar .cbInner {
+    display: flex; align-items: center; gap: 14px; border-radius: 12px; padding: 10px 12px 10px 10px; color: #F8F0D8;
+    background: linear-gradient(100deg, #0A1446, #1F3B8C); border: 1.5px solid #C8A028; box-shadow: var(--shadow);
+  }
+  #chanukaBar a.cbLink { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+  #chanukaBar img { width: 44px; height: 44px; border-radius: 8px; flex: none; display: block; }
+  #chanukaBar .cbText { min-width: 0; line-height: 1.25; }
+  #chanukaBar .cbKicker { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 800; color: #F6D77A; }
+  #chanukaBar .cbMsg { font-size: 15px; font-weight: 600; }
+  #chanukaBar .cbGo { margin-left: auto; flex: none; background: #F6D77A; color: #14182F; font-weight: 800; font-size: 14px; padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
+  #chanukaBar a.cbLink:hover .cbGo { background: #fff; }
+  #chanukaBar .cbX { flex: none; border: 0; background: transparent; color: #F8F0D8; opacity: .7; font-size: 22px; line-height: 1; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+  #chanukaBar .cbX:hover { opacity: 1; background: rgba(255,255,255,.12); }
+  #chanukaBar a:focus-visible, #chanukaBar .cbX:focus-visible { outline: 3px solid #F6D77A; outline-offset: 2px; }
+  @media (max-width: 560px) {
+    #chanukaBar { margin: 58px auto -26px; }
+    #chanukaBar .cbInner { flex-wrap: wrap; }
+    #chanukaBar .cbGo { display: none; }
+    #chanukaBar .cbMsg { font-size: 14px; }
+  }
   #brandbar {
     position: fixed; top: 12px; left: 0; right: 0; z-index: 40;
     display: flex; justify-content: center; pointer-events: none;
@@ -326,6 +349,16 @@
 
 <div id="progress"><div id="progressFill"></div></div>
 <div id="brandbar"><span>Doppel<b>Gifter</b> · Fine Commemorative Goods</span></div>
+<div id="chanukaBar" hidden>
+  <div class="cbInner">
+    <a class="cbLink" href="/chanuka/?utm_source=home&utm_medium=banner&utm_campaign=chanuka">
+      <img src="chanuka/img/menorah.svg" width="44" height="44" alt="" decoding="async">
+      <span class="cbText"><span class="cbKicker" id="cbKicker">Chanukah collection</span><br><span class="cbMsg" id="cbMsg">Make them a Maccabee, or put a menorah on a tee.</span></span>
+      <span class="cbGo">Shop Chanukah &rarr;</span>
+    </a>
+    <button type="button" class="cbX" id="cbX" aria-label="Dismiss Chanukah banner">&times;</button>
+  </div>
+</div>
 
 <!-- STEP 0 · INTRO -->
 <section class="step active" id="s0">
@@ -627,6 +660,7 @@
 
   function show(i) {
     cur = Math.max(0, Math.min(steps.length - 1, i));
+    document.body.classList.toggle("notIntro", cur !== 0);
     steps.forEach(function (id, j) {
       document.getElementById(id).classList.toggle("active", j === cur);
     });
@@ -1513,6 +1547,32 @@
   } catch (e) {}
 })();
 
+</script>
+<script>
+/* Chanukah 5787: first candle Fri Dec 4, 2026 at sundown; eighth day ends Sat Dec 12. Banner shows through Dec 12. */
+(function () {
+  var bar = document.getElementById("chanukaBar"); if (!bar) return;
+  var now = new Date(), FIRST = new Date(2026, 11, 4, 17, 0), END = new Date(2026, 11, 13, 0, 0), DAY = 864e5;
+  var forced = /[?&]chanukaBanner=1/.test(location.search);     // preview switch for testing
+  if (now >= END && !forced) return;
+  if (/[?&]style=(maccabee|stained)\b/.test(location.search)) return;   // already on the Chanukah landing
+  try { var t = +localStorage.dgChanukaBarX; if (t && now - t < 3 * DAY && !forced) return; } catch (e) {}
+  var kicker = document.getElementById("cbKicker"), msg = document.getElementById("cbMsg");
+  var n = Math.floor((now - FIRST) / DAY) + 1;
+  if (now < FIRST) {
+    var d = Math.ceil((FIRST - now) / DAY);
+    kicker.textContent = d <= 1 ? "Chanukah starts tonight" : "Chanukah starts Friday night";
+    msg.textContent = "Make them a Maccabee, or put a menorah on a tee.";
+  } else if (n >= 1 && n <= 8) {
+    kicker.textContent = "Night " + n + " of 8 · Chanukah collection";
+    msg.textContent = "Make them a Maccabee, or put a menorah on a tee.";
+  }
+  bar.hidden = false;
+  document.getElementById("cbX").addEventListener("click", function () {
+    bar.hidden = true;
+    try { localStorage.dgChanukaBarX = String(Date.now()); } catch (e) {}
+  });
+})();
 </script>
 </body>
 </html>
