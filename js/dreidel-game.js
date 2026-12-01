@@ -37,9 +37,17 @@
       "#dgGame{position:fixed;left:18px;bottom:18px;z-index:69;width:min(340px,calc(100vw - 36px));background:var(--ground-raise,#FDFBF4);" +
       "color:var(--ink,#1E3329);border:1px solid var(--line,#D8D0BC);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);overflow:hidden;font-family:inherit}" +
       "#dgGame[hidden]{display:none}" +
-      "#dgGame header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 6px}" +
-      "#dgGame header b{font-size:13px;letter-spacing:.04em}" +
-      "#dgGame header button{border:0;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}" +
+      "#dgGame header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 8px 6px 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}" +
+      "#dgGame.dragging header{cursor:grabbing}" +
+      "#dgGame.dragging{box-shadow:0 18px 44px rgba(0,0,0,.4)}" +
+      "#dgGame header b{font-size:13px;letter-spacing:.04em;flex:1;min-width:0}" +
+      "#dgGame header .grip{opacity:.45;font-size:14px;letter-spacing:-2px}" +
+      "#dgGame header button{border:0;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:2px 8px;border-radius:6px}" +
+      "#dgGame header button:hover{background:rgba(128,128,128,.18)}" +
+      "#dgGame header:focus-visible{outline:3px solid var(--gilt-bright,#C8A028);outline-offset:-3px}" +
+      "#dgGame.min{width:min(250px,calc(100vw - 36px))}" +
+      "#dgGame.min .stage,#dgGame.min .bar,#dgGame.min .res,#dgGame.min .spin{display:none}" +
+      "#dgGame.min header{padding-bottom:10px}" +
       "#dgGame .stage{position:relative;height:200px;background:radial-gradient(ellipse at 50% 35%,#1F3B8C,#0A1446 75%);cursor:pointer;touch-action:manipulation}" +
       "#dgGame canvas{display:block;width:100%;height:100%}" +
       "#dgGame .big{position:absolute;right:14px;top:8px;font-size:64px;line-height:1;color:#F6D77A;font-family:'SBL Hebrew','Taamey Frank CLM','David',serif;opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.5)}" +
@@ -65,14 +73,18 @@
     panel.setAttribute("aria-label", "Dreidel game while your portrait paints");
     panel.hidden = true;
     panel.innerHTML =
-      '<header><b>🕎 Spin while we paint</b><button type="button" aria-label="Close game">×</button></header>' +
+      '<header tabindex="0" aria-label="Dreidel game. Drag to move, arrow keys also move it"><span class="grip" aria-hidden="true">⋮⋮</span><b id="dgTitle">🕎 Spin while we paint</b>' +
+      '<button type="button" id="dgMin" aria-label="Minimize game" aria-expanded="true" title="Minimize">–</button>' +
+      '<button type="button" id="dgClose" aria-label="Close game" title="Close">×</button></header>' +
       '<div class="stage" id="dgStage"><div class="big" id="dgBig" lang="he"></div><div class="hint">Tap the dreidel to spin</div></div>' +
       '<div class="bar"><span>Your gelt: <b id="dgBank">10</b></span><span>Pot: <b id="dgPot">0</b></span></div>' +
       '<div class="res" id="dgRes" aria-live="polite">Everyone antes 1 gelt per spin.</div>' +
       '<button type="button" class="spin" id="dgSpin">Spin (ante 1 gelt)</button>' +
       '<button type="button" class="ready" id="dgReady">Your portrait is ready →</button>';
     document.body.appendChild(panel);
-    panel.querySelector("header button").onclick = close;
+    panel.querySelector("#dgClose").onclick = close;
+    panel.querySelector("#dgMin").onclick = function () { setMin(!panel.classList.contains("min")); };
+    wireDrag();
     return panel;
   }
 
@@ -124,6 +136,8 @@
     function frame(now) {
       if (S.dead) return;
       S.raf = requestAnimationFrame(frame);
+      if (panel.classList.contains("min")) { if (S.spin) S.spin.t0 += now - (S.last || now); S.last = now; return; }
+      S.last = now;
       var sp = S.spin;
       if (sp) {
         var t = Math.min(1, (now - sp.t0) / sp.dur);
@@ -173,10 +187,81 @@
     } };
   }
 
+  // ---- minimize / move -------------------------------------------------------------
+  function setMin(on) {
+    panel.classList.toggle("min", on);
+    var b = panel.querySelector("#dgMin");
+    b.textContent = on ? "+" : "–";
+    b.setAttribute("aria-label", on ? "Expand game" : "Minimize game");
+    b.setAttribute("aria-expanded", on ? "false" : "true");
+    b.title = on ? "Expand" : "Minimize";
+    panel.querySelector("#dgTitle").textContent = on ? (panel.classList.contains("isdone") ? "✓ Portrait ready" : "🕎 Dreidel (paused)") : "🕎 Spin while we paint";
+    try { sessionStorage.dgGameMin = on ? "1" : ""; } catch (e) {}
+    clamp();
+  }
+  // Switch from the CSS corner anchor to explicit left/top so the panel can go anywhere on screen.
+  function pin() {
+    var r = panel.getBoundingClientRect();
+    panel.style.transform = "none"; panel.style.bottom = "auto"; panel.style.right = "auto";
+    panel.style.left = r.left + "px"; panel.style.top = r.top + "px";
+  }
+  function clamp() {
+    if (!panel || panel.style.top === "") return;
+    var r = panel.getBoundingClientRect(), m = 6;
+    var x = Math.min(Math.max(m, r.left), Math.max(m, innerWidth - r.width - m));
+    var y = Math.min(Math.max(m, r.top), Math.max(m, innerHeight - r.height - m));
+    panel.style.left = x + "px"; panel.style.top = y + "px";
+  }
+  function wireDrag() {
+    var hd = panel.querySelector("header"), sx = 0, sy = 0, ox = 0, oy = 0, drag = false;
+    hd.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button") || (e.button && e.button !== 0)) return;
+      pin(); var r = panel.getBoundingClientRect();
+      drag = true; sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+      panel.classList.add("dragging");
+      try { hd.setPointerCapture(e.pointerId); } catch (x) {}
+      e.preventDefault();
+    });
+    hd.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      panel.style.left = (ox + e.clientX - sx) + "px"; panel.style.top = (oy + e.clientY - sy) + "px";
+      clamp();
+    });
+    function end(e) {
+      if (!drag) return; drag = false; panel.classList.remove("dragging");
+      try { hd.releasePointerCapture(e.pointerId); } catch (x) {}
+      try { sessionStorage.dgGamePos = panel.style.left + "," + panel.style.top; } catch (x) {}
+    }
+    hd.addEventListener("pointerup", end); hd.addEventListener("pointercancel", end);
+    // keyboard: focus the header, arrow keys move it (Shift = bigger steps), M toggles minimize
+    hd.addEventListener("keydown", function (e) {
+      var step = e.shiftKey ? 60 : 20, dx = 0, dy = 0;
+      if (e.key === "ArrowLeft") dx = -step; else if (e.key === "ArrowRight") dx = step;
+      else if (e.key === "ArrowUp") dy = -step; else if (e.key === "ArrowDown") dy = step;
+      else if (e.key === "m" || e.key === "M") { setMin(!panel.classList.contains("min")); e.preventDefault(); return; }
+      else return;
+      e.preventDefault(); pin();
+      panel.style.left = (parseFloat(panel.style.left) + dx) + "px"; panel.style.top = (parseFloat(panel.style.top) + dy) + "px";
+      clamp();
+    });
+    // double-click the bar = minimize/expand
+    hd.addEventListener("dblclick", function (e) { if (!e.target.closest("button")) setMin(!panel.classList.contains("min")); });
+    window.addEventListener("resize", clamp);
+  }
+  function restore() {
+    try {
+      var pos = sessionStorage.dgGamePos;
+      if (pos) { var a = pos.split(","); panel.style.transform = "none"; panel.style.bottom = "auto"; panel.style.right = "auto"; panel.style.left = a[0]; panel.style.top = a[1]; }
+      if (sessionStorage.dgGameMin === "1") setMin(true);
+    } catch (e) {}
+    clamp();
+  }
+
   function open() {
     if (!panel) buildPanel();
     panel.classList.remove("isdone");
     panel.hidden = false;
+    restore();
     loadThree().then(function (T) {
       three = T;
       if (panel.hidden || state) return;
@@ -208,6 +293,7 @@
     r.textContent = msg || "Your portrait is ready →";
     r.onclick = function () { close(); if (cb) cb(); };
     panel.classList.add("isdone");
+    if (panel.classList.contains("min")) panel.querySelector("#dgTitle").textContent = "✓ Portrait ready";
   }
 
   window.DreidelGame = { open: open, close: close, done: done };
