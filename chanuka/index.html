@@ -77,7 +77,11 @@
   .body h3 .heb { color:var(--gilt); font-size:18px; margin-left:8px; display:inline-block; }
   .body p { margin:0; color:var(--ink-soft); font-size:14.5px; text-wrap:pretty; }
   .tag { align-self:flex-start; font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:var(--seal); }
+  .price { font-weight:700; font-size:18px; margin-top:4px; } .price small { font-weight:400; color:var(--ink-soft); font-size:12px; }
   .btn2 { margin-top:auto; padding-top:10px; }
+  .btn2 .buy { width:100%; font:inherit; font-weight:650; padding:11px 16px; border-radius:8px; border:1px solid var(--ink); background:var(--ink); color:var(--ground); cursor:pointer; }
+  .btn2 .buy:disabled { opacity:.6; cursor:default; }
+  .btn2 .buy:focus-visible { outline:3px solid var(--gilt-bright); outline-offset:2px; }
   .btn2 a { display:block; text-align:center; font-weight:650; text-decoration:none; padding:11px 16px; border-radius:8px; border:1px solid var(--ink); }
   .btn2 a:hover { background:var(--ink); color:var(--ground); }
   .btn2 a:focus-visible, a:focus-visible { outline:3px solid var(--gilt-bright); outline-offset:2px; }
@@ -110,13 +114,15 @@
       <h1 id="h1">The Chanukah Collection<span class="heb" lang="he">נס גדול היה פה</span></h1>
       <p>Menorah tees, Maccabee posters, gelt-and-dreidel mugs, and the main event: your favorite face, reborn as a Maccabee. A great miracle happened here (it's the mug).</p>
       <div class="btns">
-        <a class="btn" href="/?utm_source=chanuka&utm_medium=page&utm_campaign=maccabee#uploader">Make them a Maccabee</a>
+        <a class="btn" href="/?style=maccabee&utm_source=chanuka&utm_medium=page&utm_campaign=maccabee#uploader">Make them a Maccabee</a>
         <a class="btn ghost" href="#collection">See the collection</a>
       </div>
     </div>
     <img src="img/maccabee.webp" width="864" height="1152" alt="A Maccabee warrior at sunrise, sword raised, bronze shield at his side" fetchpriority="high">
   </div>
 </section>
+
+<p id="thanks" hidden style="max-width:1180px;margin:18px auto 0;padding:14px 18px;background:var(--ground-raise);border:1px solid var(--gilt);border-radius:12px;text-align:center;font-weight:650">Order received. A great miracle is now being printed. A receipt is on its way to your inbox.</p>
 
 <section class="nights" aria-labelledby="nights-h">
   <div class="strip">
@@ -127,7 +133,8 @@
 </section>
 
 <main id="collection">
-  <div class="sec-head"><h2>The collection</h2><span>Printed to order</span></div>
+  <div class="sec-head"><h2>The collection</h2><span>Printed to order · US shipping</span></div>
+  <p id="buyerr" role="alert" style="color:var(--seal);font-size:14px;margin:0 0 12px"></p>
   <div class="grid" id="grid"></div>
 
   <section class="feature" aria-labelledby="f-h">
@@ -135,8 +142,8 @@
     <div class="txt">
       <div class="eyebrow">The flagship</div>
       <h2 id="f-h">Your face. Bronze armor. A sword raised at sunrise.</h2>
-      <p>Upload one photo and the atelier paints them as a hero of the Hasmonean revolt, then puts the result on a mug, tee, blanket or poster. Previews are free.</p>
-      <div class="btns" style="margin-top:8px"><a class="btn" href="/?utm_source=chanuka&utm_medium=page&utm_campaign=maccabee#uploader">Start with a photo</a></div>
+      <p>Upload one photo and the atelier paints them as a hero of the Hasmonean revolt (or as a stained-glass saint of the eight nights), then prints it on a mug, tee, blanket or poster. Previews are free, and you can play dreidel while it paints.</p>
+      <div class="btns" style="margin-top:8px"><a class="btn ghost" style="color:#F8F0D8" href="/?style=stained&utm_source=chanuka&utm_medium=page&utm_campaign=stained#uploader">Stained-glass version</a><a class="btn" href="/?style=maccabee&utm_source=chanuka&utm_medium=page&utm_campaign=maccabee#uploader">Start with a photo</a></div>
     </div>
   </section>
 </main>
@@ -170,25 +177,46 @@ var NIGHTS = 8, DAY = 864e5;
 // product mockups: art is drawn straight onto simple product silhouettes
 var SKY = '<defs><radialGradient id="sk" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#1F3B8C"/><stop offset="1" stop-color="#0A1446"/></radialGradient>';
 var ITEMS = [
-  { tag: "Bestseller", name: "The Nine Lights Tee", heb: "תשעה נרות", blurb: "Gold menorah on midnight navy, all nine flames lit. Soft ringspun cotton.",
-    svg: '<svg viewBox="0 0 400 400"><path d="M110 60 L160 44 Q200 74 240 44 L290 60 L360 110 L326 160 L296 142 L296 350 L104 350 L104 142 L74 160 L40 110 Z" fill="#14246B" stroke="#0A1446" stroke-width="3"/><image href="img/menorah.svg" x="128" y="108" width="144" height="144"/></svg>' },
-  { tag: "New", name: "The Maccabee Poster", heb: "מכבי", blurb: "A hero at sunrise, framed in gold. 18×24 museum-matte print.",
-    svg: '<svg viewBox="0 0 400 400"><rect x="96" y="30" width="208" height="340" fill="#C8A028" rx="3"/><rect x="108" y="42" width="184" height="316" fill="#fff"/><image href="img/maccabee.webp" x="114" y="48" width="172" height="228" preserveAspectRatio="xMidYMid slice"/><text x="200" y="312" text-anchor="middle" font-family="Palatino,Georgia,serif" font-size="22" fill="#0A1446" letter-spacing="3">MACCABEE</text><text x="200" y="336" text-anchor="middle" font-family="Palatino,Georgia,serif" font-size="10" fill="#A87F1F" letter-spacing="2">165 BCE · CHAG URIM</text></svg>' },
-  { tag: "Classic", name: "The Gelt Mug", heb: "גלט", blurb: "Dreidels and gold coins wrap all the way around. 11 oz ceramic.",
-    svg: '<svg viewBox="0 0 400 400"><defs><clipPath id="mc"><rect x="86" y="96" width="190" height="210" rx="14"/></clipPath></defs><path d="M276 140 q64 6 64 60 q0 56 -64 62" fill="none" stroke="#e9e6dc" stroke-width="22"/><rect x="86" y="96" width="190" height="210" rx="14" fill="#1F3B8C"/><g clip-path="url(#mc)"><image href="img/dreidel-pattern.webp" x="86" y="96" width="190" height="190" preserveAspectRatio="xMidYMid slice"/><rect x="86" y="96" width="190" height="210" fill="url(#ms)"/></g><defs><linearGradient id="ms" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs><ellipse cx="181" cy="96" rx="95" ry="12" fill="#0A1446"/></svg>' },
-  { tag: "Cozy", name: "The Eight Nights Blanket", heb: "שמונה לילות", blurb: "Gelt and dreidel pattern, 50×60 plush fleece. For Latke-stained laps.",
-    svg: '<svg viewBox="0 0 400 400"><defs><pattern id="bp" width="130" height="130" patternUnits="userSpaceOnUse"><image href="img/dreidel-pattern.webp" width="130" height="130"/></pattern></defs><path d="M60 90 Q200 70 340 90 L352 300 Q200 330 48 300 Z" fill="url(#bp)" stroke="#0A1446" stroke-width="3"/><path d="M60 90 Q200 70 340 90 L352 300 Q200 330 48 300 Z" fill="none" stroke="#F6D77A" stroke-width="8" stroke-dasharray="2 10" stroke-linecap="round"/></svg>' },
-  { tag: "Sticker", name: "The Sufganiyah Badge", heb: "סופגניה", blurb: "A retro sunburst of jelly donuts and the oil that started it all. Die-cut vinyl.",
-    svg: '<svg viewBox="0 0 400 400"><defs><clipPath id="cc"><circle cx="200" cy="200" r="150"/></clipPath></defs><circle cx="200" cy="200" r="160" fill="#fff"/><g clip-path="url(#cc)"><image href="img/sufganiyot.webp" x="50" y="50" width="300" height="300"/></g><circle cx="200" cy="200" r="150" fill="none" stroke="#0A1446" stroke-width="5"/></svg>' },
-  { tag: "Statement", name: "The Menorah Tote", heb: "חנוכיה", blurb: "Carry the light. Heavy canvas, long handles, nine flames.",
-    svg: '<svg viewBox="0 0 400 400"><path d="M140 110 q0 -70 60 -70 q60 0 60 70" fill="none" stroke="#C8B98B" stroke-width="14"/><rect x="80" y="110" width="240" height="250" rx="6" fill="#EFE6CD" stroke="#C8B98B" stroke-width="3"/><image href="img/menorah.svg" x="110" y="140" width="180" height="180"/></svg>' }
+  { slug: "nine-lights-tee", price: 3499, tag: "Bestseller", name: "The Nine Lights Tee", heb: "תשעה נרות", blurb: "A gold menorah in a midnight-blue medallion, all nine flames lit. Printed on a white tee.",
+    svg: '<svg viewBox="0 0 400 400"><path d="M110 60 L160 44 Q200 74 240 44 L290 60 L360 110 L326 160 L296 142 L296 350 L104 350 L104 142 L74 160 L40 110 Z" fill="#F4F1EA" stroke="#CFC9B8" stroke-width="3"/><clipPath id="tc"><circle cx="200" cy="190" r="74"/></clipPath><image href="img/menorah.svg" x="126" y="116" width="148" height="148" clip-path="url(#tc)"/></svg>' },
+  { slug: "maccabee-poster", price: 4499, tag: "New", name: "The Maccabee Poster", heb: "מכבי", blurb: "A hero at sunrise, sword raised. Matte poster, 18×24.",
+    svg: '<svg viewBox="0 0 400 400"><rect x="96" y="30" width="208" height="340" fill="#C8A028" rx="3"/><rect x="108" y="42" width="184" height="316" fill="#fff"/><image href="img/maccabee.webp" x="114" y="48" width="172" height="304" preserveAspectRatio="xMidYMid slice"/></svg>' },
+  { slug: "gelt-mug", price: 2999, tag: "Classic", name: "The Gelt Mug", heb: "גלט", blurb: "Dreidels, gold coins and stars on royal blue. 11 oz ceramic.",
+    svg: '<svg viewBox="0 0 400 400"><defs><clipPath id="mc"><rect x="86" y="96" width="190" height="210" rx="14"/></clipPath><linearGradient id="ms" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs><path d="M276 140 q64 6 64 60 q0 56 -64 62" fill="none" stroke="#e9e6dc" stroke-width="22"/><rect x="86" y="96" width="190" height="210" rx="14" fill="#fff"/><g clip-path="url(#mc)"><image href="img/dreidel-pattern.webp" x="108" y="130" width="146" height="146" preserveAspectRatio="xMidYMid slice"/><rect x="86" y="96" width="190" height="210" fill="url(#ms)"/></g><ellipse cx="181" cy="96" rx="95" ry="12" fill="#cfcabb"/></svg>' },
+  { slug: "sufganiyah-mug", price: 2999, tag: "Tasty", name: "The Sufganiyah Mug", heb: "סופגניה", blurb: "A retro sunburst of jelly donuts and the oil that started it all. 11 oz ceramic.",
+    svg: '<svg viewBox="0 0 400 400"><defs><clipPath id="sc"><rect x="86" y="96" width="190" height="210" rx="14"/></clipPath><linearGradient id="ss" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient></defs><path d="M276 140 q64 6 64 60 q0 56 -64 62" fill="none" stroke="#e9e6dc" stroke-width="22"/><rect x="86" y="96" width="190" height="210" rx="14" fill="#fff"/><g clip-path="url(#sc)"><image href="img/sufganiyot.webp" x="108" y="130" width="146" height="146"/><rect x="86" y="96" width="190" height="210" fill="url(#ss)"/></g><ellipse cx="181" cy="96" rx="95" ry="12" fill="#cfcabb"/></svg>' },
+  { slug: "eight-nights-blanket", price: 6499, tag: "Cozy", name: "The Eight Nights Blanket", heb: "שמונה לילות", blurb: "The gelt-and-dreidel print on a plush blanket. For latke-stained laps.",
+    svg: '<svg viewBox="0 0 400 400"><defs><pattern id="bp" width="130" height="130" patternUnits="userSpaceOnUse"><image href="img/dreidel-pattern.webp" width="130" height="130"/></pattern></defs><path d="M60 90 Q200 70 340 90 L352 300 Q200 330 48 300 Z" fill="url(#bp)" stroke="#0A1446" stroke-width="3"/></svg>' },
+  { slug: "menorah-poster", price: 4499, tag: "Statement", name: "The Menorah Poster", heb: "חנוכיה", blurb: "Nine lights on midnight blue. Matte poster, 18×24.",
+    svg: '<svg viewBox="0 0 400 400"><rect x="96" y="30" width="208" height="340" fill="#1B1B1B" rx="3"/><rect x="106" y="40" width="188" height="320" fill="#0A1446"/><image href="img/menorah.svg" x="112" y="106" width="176" height="176"/></svg>' }
 ];
+var grid = document.getElementById("grid");
+var API = "https://knbyyykfwwlgnizutqyb.supabase.co";
+var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtuYnl5eWtmd3dsZ25penV0cXliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4MjI3MDMsImV4cCI6MjA5NjM5ODcwM30.xbArp2d_jbD28dqg5ZdjgmaqKJ6erbTtVzMv22TDsxg";
+var money = function (c) { return "$" + (c / 100).toFixed(2); };
 var grid = document.getElementById("grid");
 grid.innerHTML = ITEMS.map(function (it) {
   return '<article class="card"><div class="stage" style="background:linear-gradient(160deg,#EDE6D3,#D8CFB4)">' + it.svg + '</div>' +
     '<div class="body"><span class="tag">' + it.tag + '</span><h3>' + it.name + '<span class="heb" lang="he">' + it.heb + '</span></h3><p>' + it.blurb + '</p>' +
-    '<div class="btn2"><a href="mailto:hello@doppelgifter.com?subject=' + encodeURIComponent("Chanukah merch: " + it.name) + '">Ask about this piece</a></div></div></article>';
+    '<div class="price">' + money(it.price) + '<small> + $4.99 shipping</small></div>' +
+    '<div class="btn2"><button type="button" class="buy" data-slug="' + it.slug + '">Buy now</button></div></div></article>';
 }).join("");
+grid.onclick = function (e) {
+  var b = e.target.closest(".buy"); if (!b) return;
+  var label = b.textContent; b.disabled = true; b.textContent = "Opening checkout…";
+  var utm = ""; try { utm = localStorage.dgUtm || ""; } catch (x) {}
+  fetch(API + "/functions/v1/dg-checkout", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + ANON },
+    body: JSON.stringify({ chanuka: b.dataset.slug, utm: utm || "chanuka" })
+  }).then(function (r) { return r.json(); }).then(function (d) {
+    if (d.url) { location.href = d.url; return; }
+    throw new Error(d.error || "Checkout failed");
+  }).catch(function (err) {
+    b.disabled = false; b.textContent = label;
+    document.getElementById("buyerr").textContent = "Checkout didn't open (" + err.message + "). Try again, or email hello@doppelgifter.com.";
+  });
+};
+if (/order=success/.test(location.search)) document.getElementById("thanks").hidden = false;
 </script>
 </body>
 </html>

@@ -15,6 +15,11 @@ const STYLES: Record<string, string> = {
     "Rephotograph the person in image 1 as a 1980s department-store glamour shot: dramatic soft focus, laser-beam grid background in teal and magenta, feathered lighting, slight vaseline lens glow. Preserve their facial likeness exactly. Flat square artwork.",
   marble:
     "Resculpt the person in image 1 as a classical white marble bust in the style of ancient Greek statuary, heroic noble expression, realistic marble veining, dark charcoal background, soft gallery lighting. Preserve their recognizable facial features, glasses and hair rendered in carved marble. Flat square artwork.",
+  // Chanukah styles (doppelgifter.com/chanuka/)
+  maccabee:
+    "Repaint the person in image 1 as a heroic Maccabee warrior of the Hasmonean revolt: bronze helmet and breastplate, red cloak, round bronze shield, standing proud on a rocky hilltop at golden sunrise, epic cinematic movie-poster painting in deep blue and gold. Preserve their facial likeness, expression, glasses, beard and hair exactly. Flat square artwork, no frame, no text, no menorah.",
+  stained:
+    "Redraw the person in image 1 as a luminous stained-glass portrait lit from behind by golden Chanukah candlelight: bold black leading between jewel-toned panes of cobalt blue, gold and white, a halo of glowing flames and eight-pointed stars around their head. Preserve their facial likeness, expression, glasses and hair exactly. Flat square artwork, no frame, no text.",
 };
 
 // One scene-prompt builder per style, mirroring the STYLES dict's visual language
@@ -29,6 +34,10 @@ const SCENE_PROMPTS: Record<string, (scene: string) => string> = {
     `Rephotograph the person in image 1 as an 1980s department-store glamour shot: a theatrical three-quarter-length scene in which they are ${scene}. Dramatic soft focus, laser-beam grid background in teal and magenta, feathered lighting, slight vaseline lens glow. Preserve their facial likeness exactly. Portrait-orientation flat artwork, no frame, no text.`,
   marble: (scene) =>
     `Resculpt the person in image 1 as a classical white marble statue in the style of ancient Greek statuary: a theatrical three-quarter-length scene in which they are ${scene}. Realistic marble veining, heroic yet comedic staging, dark charcoal gallery background, soft dramatic lighting. Preserve their recognizable facial features, glasses and hair rendered in carved marble. Portrait-orientation flat artwork, no frame, no text.`,
+  maccabee: (scene) =>
+    `Repaint the person in image 1 as a heroic Maccabee warrior in bronze armor and red cloak: a theatrical three-quarter-length scene in which they are ${scene}. Epic cinematic movie-poster painting, golden sunrise, deep blue and gold palette, comedic but heroic staging. Preserve their facial likeness, expression, glasses, beard and hair exactly. Portrait-orientation flat artwork, no frame, no text.`,
+  stained: (scene) =>
+    `Redraw the person in image 1 as a luminous stained-glass window lit from behind by Chanukah candlelight: a theatrical three-quarter-length scene in which they are ${scene}. Bold black leading, jewel-toned panes of cobalt, gold and white. Preserve their facial likeness, expression, glasses and hair exactly. Portrait-orientation flat artwork, no frame, no text.`,
 };
 
 const AI_MOCKUPS: Record<string, string> = {

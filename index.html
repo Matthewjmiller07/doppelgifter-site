@@ -396,6 +396,16 @@
         <span class="cname serif">The Marble Bust</span>
         <span class="cdesc">For friends who peaked in antiquity.</span>
       </button>
+      <button class="choice" data-style="The Maccabee">
+        <img src="img/style-maccabee.webp" width="420" height="420" loading="lazy" decoding="async" alt="Their face as a bronze-armored Maccabee warrior at sunrise">
+        <span class="cname serif">The Maccabee <span class="newtag">Chanukah</span></span>
+        <span class="cdesc">Bronze armor. Sunrise. A great miracle, starring them.</span>
+      </button>
+      <button class="choice" data-style="The Stained-Glass Light">
+        <img src="img/style-stained.webp" width="420" height="420" loading="lazy" decoding="async" alt="Their face as a stained-glass portrait haloed by Chanukah flames">
+        <span class="cname serif">The Stained-Glass Light <span class="newtag">Chanukah</span></span>
+        <span class="cdesc">Lit from behind by eight nights of candles.</span>
+      </button>
       <button class="choice" data-style="The Scribe">
         <img src="img/style-scribe.webp" width="420" height="420" loading="lazy" decoding="async" alt="Micrography portrait drawn entirely out of tiny handwritten words">
         <span class="cname serif">The Scribe <span class="newtag">New</span></span>
@@ -584,6 +594,7 @@
   <div id="pillBar"><div id="pillBarFill"></div></div>
 </div>
 
+<script src="js/dreidel-game.js" defer></script>
 <script>
 (function () {
   var steps = ["s0", "s1", "s2", "s3", "s4", "s5"];
@@ -600,6 +611,11 @@
     document.getElementById("progressFill").style.width = (cur / (steps.length - 1)) * 100 + "%";
     window.scrollTo(0, 0);
     if (cur === 3) buildCaptionChips();
+    if (cur === 3 && state.photo) {
+      // a style preselected via ?style= (e.g. from /chanuka/): start painting as soon as they arrive with a photo
+      var pre = document.querySelector("#styleGrid .choice.selected");
+      if (pre && !artPromise) pre.click();
+    }
     if (cur === 4 && state.wittyGiftKey && !document.querySelector("#giftGrid .choice.selected")) {
       var recCard = document.querySelector('#giftGrid .choice[data-gift="' + GIFT_NAMES[state.wittyGiftKey] + '"]');
       if (recCard) recCard.click();
@@ -842,7 +858,8 @@
   function dgUtm() { try { return localStorage.dgUtm || undefined; } catch (e) { return undefined; } }
   var urlPromo = null;
   try { urlPromo = new URLSearchParams(location.search).get("code"); } catch (e) {}
-  var STYLE_KEYS = { "The Renaissance Noble": "renaissance", "The Saturday Cartoon": "cartoon", "The '85 Glamour Shot": "glamour", "The Marble Bust": "marble", "The Scribe": "micrography" };
+  var STYLE_KEYS = { "The Renaissance Noble": "renaissance", "The Saturday Cartoon": "cartoon", "The '85 Glamour Shot": "glamour", "The Marble Bust": "marble", "The Maccabee": "maccabee", "The Stained-Glass Light": "stained", "The Scribe": "micrography" };
+  var CHANUKA_STYLES = { maccabee: 1, stained: 1 };
   var GIFT_KEYS = { "The Ceremonial Mug": "mug", "The Monument Tee": "tee", "The Heirloom Blanket": "blanket", "The Gallery Poster": "poster", "The Parlour Deck": "cards", "The Gallery Frame": "mg_framed", "The Collector's Print": "mg_print", "The Pocket Shrine": "mg_case" };
   // Options for the new wall art / case (frame color, phone model) — values match dg-checkout
   var GIFT_OPTIONS = {
@@ -1058,13 +1075,17 @@
     if (!artPromise && state.photo) {
       artStyle = styleKey;
       atelierStart("🎨 Painting their likeness", 35);
+      // Chanukah styles: a little dreidel game (js/dreidel-game.js, three.js) while the atelier paints
+      var playing = !!(CHANUKA_STYLES[styleKey] && window.DreidelGame);
+      if (playing) DreidelGame.open();
       artPromise = dgRender({ photo: state.photo, style: styleKey, caption: state.caption || undefined }).then(function (d) {
         lastArt = d.art;
+        if (playing) DreidelGame.done("Your portrait is ready →");
         atelierDone("✓ Portrait ready");
         refreshPanels();
         return d.art;
       });
-      artPromise.catch(function () { atelierDone("😔 The atelier hiccuped"); });
+      artPromise.catch(function () { if (playing) DreidelGame.close(); atelierDone("😔 The atelier hiccuped"); });
     }
     return artPromise || Promise.reject(new Error("Upload a photo first"));
   }
@@ -1344,7 +1365,18 @@
   } else if (location.search.indexOf("order=cancelled") !== -1) {
     document.querySelector("#s0 .lede").innerHTML = "Checkout abandoned. <em>Cold feet? They deserve immortality. The mug waits.</em>";
   }
+  // /chanuka/ links here with ?style=maccabee (or stained): preselect that style card
+  try {
+    var wantStyle = new URLSearchParams(location.search).get("style");
+    Object.keys(STYLE_KEYS).forEach(function (name) {
+      if (STYLE_KEYS[name] === wantStyle) {
+        var card = document.querySelector('#styleGrid .choice[data-style="' + name.replace(/"/g, "") + '"]');
+        if (card) card.click();
+      }
+    });
+  } catch (e) {}
 })();
+
 </script>
 </body>
 </html>

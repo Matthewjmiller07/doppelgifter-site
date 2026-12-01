@@ -15,6 +15,16 @@ const PRICES: Record<string, { cents: number; name: string }> = {
   // Parsha Ties (doppelgifter.com/parsha-ties/): $33.32, or $29.99 with code YUD, free US shipping.
   tie: { cents: 3332, name: "Parsha Tie" },
 };
+// Chanukah collection (doppelgifter.com/chanuka/): fixed designs, print files hosted on the site.
+// slug -> [product key, display name, print file]. The art URL is set server-side, never client-supplied.
+const CHANUKA: Record<string, [string, string, string]> = {
+  "nine-lights-tee": ["tee", "The Nine Lights Tee", "nine-lights-tee.png"],
+  "maccabee-poster": ["poster", "The Maccabee Poster", "maccabee-poster.jpg"],
+  "gelt-mug": ["mug", "The Gelt Mug", "gelt-mug.jpg"],
+  "sufganiyah-mug": ["mug", "The Sufganiyah Mug", "sufganiyah-mug.jpg"],
+  "eight-nights-blanket": ["blanket", "The Eight Nights Blanket", "eight-nights-blanket.jpg"],
+  "menorah-poster": ["poster", "The Menorah Poster", "menorah-poster.png"],
+};
 // slug -> [parsha name, Printify product id, Stripe product id]. The 54 Printify products are
 // pre-made, so dg-webhook orders them as-is; the Stripe products let the YUD coupon apply to ties only.
 const TIES: Record<string, [string, string, string]> = {
@@ -206,7 +216,10 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const { product, email, session_key, utm, photo } = body;
+  const { email, session_key, utm, photo } = body;
+  const chanuka = typeof body.chanuka === "string" && Object.hasOwn(CHANUKA, body.chanuka) ? CHANUKA[body.chanuka] : null;
+  if (body.chanuka && !chanuka) return json({ error: "Unknown Chanukah design" }, 400);
+  const product = chanuka ? chanuka[0] : body.product;
   const digital = body.digital === true;
   const artStyle = typeof body.art_style === "string" && /^[a-z]{1,20}$/.test(body.art_style)
     ? body.art_style
@@ -218,6 +231,12 @@ Deno.serve(async (req: Request) => {
     if (!tie) return json({ error: "Unknown parsha" }, 400);
     // The art is fixed per parsha, so never trust a client-supplied URL for it.
     body.art_url = body.preview_url = `${SITE}/parsha-ties/img/${body.variant}-flat.webp`;
+  }
+  if (chanuka) {
+    // Fixed designs: the print file is ours, so never trust a client-supplied URL for it.
+    body.art_url = `${SITE}/chanuka/print/${chanuka[2]}`;
+    body.preview_url = `${SITE}/chanuka/print/${chanuka[2].replace(/\.(png|jpg)$/, "-preview.jpg")}`;
+    body.style = `Chanukah: ${chanuka[1]}`;
   }
   if (!validUrl(body.art_url)) {
     return json({ error: "Missing or invalid art_url - render a preview first" }, 400);
@@ -283,7 +302,7 @@ Deno.serve(async (req: Request) => {
   const p = new URLSearchParams();
   p.set("mode", "payment");
   p.set("client_reference_id", order.id);
-  const returnPage = tie ? `/parsha-ties/?` : isMg && draftId ? `/scripture.html?d=${draftId}&` : "/?";
+  const returnPage = tie ? `/parsha-ties/?` : chanuka ? `/chanuka/?` : isMg && draftId ? `/scripture.html?d=${draftId}&` : "/?";
   const productName = (artStyle === "micrography" || String(style ?? "").startsWith("Scripture")) && SCRIPTURE_NAMES[product]
     ? SCRIPTURE_NAMES[product]
     : PRICES[product].name;
