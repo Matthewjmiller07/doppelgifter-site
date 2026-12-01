@@ -167,6 +167,9 @@
     padding: 36px 24px; text-align: center; cursor: pointer; width: 100%;
   }
   .uploader strong { color: var(--gilt); }
+  .uploader.dragover { border-style: solid; border-color: var(--gilt-bright); background: color-mix(in srgb, var(--gilt-bright) 14%, var(--ground-raise)); }
+  .uploader.dragover::after { content: "Drop it like it's hot"; display: block; margin-top: 8px; font-weight: 700; color: var(--gilt); }
+  .uploader .uperr { display: block; margin-top: 8px; color: var(--seal); font-weight: 600; }
   #uploadPreviewWrap { display: none; margin-top: 20px; align-items: center; gap: 18px; }
   #uploadPreview {
     width: 110px; height: 110px; object-fit: cover; border-radius: 50%;
@@ -181,6 +184,11 @@
     border: 1px solid var(--line); border-radius: 8px;
     font-family: inherit; font-size: 16px; line-height: 1.5; padding: 16px;
   }
+  button.chip { font-family: inherit; cursor: pointer; text-align: left; }
+  button.chip:hover { border-color: var(--gilt); }
+  button.chip[aria-pressed="true"] { border-color: var(--gilt); background: color-mix(in srgb, var(--gilt-bright) 32%, var(--ground-raise)); font-weight: 650; }
+  button.chip:focus-visible { outline: 3px solid var(--gilt-bright); outline-offset: 2px; }
+  #exampleChips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; align-items: center; }
   #ideas { display: none; margin-top: 18px; }
   #ideas .ideachips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .chip {
@@ -371,6 +379,7 @@
     <h2>Spill the beans about them.</h2>
     <p class="lede">A sentence or two. Our gift oracle reads it and suggests the vessel of maximum comedic impact.</p>
     <textarea id="aboutText" placeholder="e.g. Dave. Drinks six coffees a day, cries at dog videos, will not shut up about his sourdough starter…"></textarea>
+    <div id="exampleChips"><span class="okline">Need an idea? Tap one:</span></div>
     <div id="ideas">
       <span class="okline">The oracle suggests:</span>
       <div class="ideachips" id="ideaChips"></div>
@@ -654,11 +663,20 @@
   var uploader = document.getElementById("uploader");
   var fileInput = document.getElementById("fileInput");
   uploader.addEventListener("click", function () { fileInput.click(); });
-  uploader.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
-  fileInput.addEventListener("change", function () {
-    var f = fileInput.files[0];
+  uploader.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
+  fileInput.addEventListener("change", function () { handleFile(fileInput.files[0]); });
+
+  function uploadError(msg) {
+    var el = uploader.querySelector(".uperr");
+    if (!el) { el = document.createElement("span"); el.className = "uperr"; el.setAttribute("role", "alert"); uploader.appendChild(el); }
+    el.textContent = msg || "";
+  }
+  function handleFile(f) {
     if (!f) return;
+    uploadError("");
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { uploadError("That's not a JPG, PNG or WebP photo. Try another file."); return; }
     var img = new Image();
+    img.onerror = function () { uploadError("We couldn't read that image. Try another photo."); URL.revokeObjectURL(img.src); };
     img.onload = function () {
       var maxDim = 1024;
       var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
@@ -667,6 +685,8 @@
       c.height = Math.round(img.height * scale);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       state.photo = c.toDataURL("image/jpeg", 0.82);
+      // a new face invalidates anything painted from the old one
+      artPromise = null; mockCache = {}; mockPromises = {}; lastArt = null;
       document.getElementById("uploadPreview").src = state.photo;
       document.getElementById("uploadPreviewWrap").style.display = "flex";
       document.getElementById("fileMeta").textContent =
@@ -674,34 +694,102 @@
       URL.revokeObjectURL(img.src);
     };
     img.src = URL.createObjectURL(f);
+  }
+
+  /* Drag and drop a photo onto the uploader (or anywhere on the upload step) */
+  var upStep = document.getElementById("s1"), dragDepth = 0;
+  function hasFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") !== -1; }
+  ["dragenter", "dragover"].forEach(function (t) {
+    upStep.addEventListener(t, function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = "copy";
+      if (t === "dragenter") dragDepth++;
+      uploader.classList.add("dragover");
+    });
+  });
+  upStep.addEventListener("dragleave", function (e) {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) uploader.classList.remove("dragover");
+  });
+  upStep.addEventListener("drop", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); dragDepth = 0; uploader.classList.remove("dragover");
+    var files = e.dataTransfer.files;
+    if (!files || !files.length) return;
+    var f = Array.prototype.find.call(files, function (x) { return /^image\//.test(x.type); }) || files[0];
+    handleFile(f);
+  });
+  // a photo dropped anywhere else shouldn't make the browser navigate away and lose their progress
+  ["dragover", "drop"].forEach(function (t) {
+    window.addEventListener(t, function (e) { if (hasFiles(e) && !upStep.contains(e.target)) e.preventDefault(); });
   });
 
   /* The Gift Oracle: keyword → suggestion (in production: one cheap LLM call) */
+  var VESSELS = {
+    mug: "☕ The Ceremonial Mug", tee: "👕 The Monument Tee", blanket: "🛋️ The Heirloom Blanket",
+    poster: "🖼️ The Gallery Poster", cards: "🃏 The Parlour Deck"
+  };
   var oracle = [
-    { re: /coffee|tea|caffeine|mug|espresso|latte/i, s: "☕ The Ceremonial Mug — they literally told you" },
-    { re: /dog|cat|pet|animal/i, s: "🛋️ The Heirloom Blanket — for couch-based pet cuddling" },
-    { re: /cozy|cold|netflix|couch|nap|sleep/i, s: "🛋️ The Heirloom Blanket — professional-grade lounging" },
-    { re: /gym|run|sport|hik|bike|golf/i, s: "👕 The Monument Tee — sweat with dignity (theirs, not yours)" },
-    { re: /art|museum|design|fancy|wine/i, s: "🖼️ The Gallery Poster — they think they have taste; test it" },
-    { re: /sourdough|cook|chef|bake|food/i, s: "☕ The Ceremonial Mug — kitchen-adjacent humiliation" }
+    { re: /coffee|tea|caffeine|mug|espresso|latte/i, k: "mug", why: "they literally told you" },
+    { re: /dog|cat|pet|animal/i, k: "blanket", why: "for couch-based pet cuddling" },
+    { re: /cozy|cold|netflix|couch|nap|sleep/i, k: "blanket", why: "professional-grade lounging" },
+    { re: /gym|run|sport|hik|bike|golf/i, k: "tee", why: "sweat with dignity (theirs, not yours)" },
+    { re: /art|museum|design|fancy|wine/i, k: "poster", why: "they think they have taste; test it" },
+    { re: /sourdough|cook|chef|bake|food/i, k: "mug", why: "kitchen-adjacent humiliation" }
   ];
+  // Each suggestion is a button: click it and that vessel is preselected for the gift step.
   function showOracleChips(hits) {
     var chips = document.getElementById("ideaChips");
     chips.innerHTML = "";
-    hits.slice(0, 3).forEach(function (s) {
-      var el = document.createElement("span");
+    var seen = {};
+    hits.filter(function (h) { return !seen[h.k] && (seen[h.k] = 1); }).slice(0, 3).forEach(function (h) {
+      var el = document.createElement("button");
+      el.type = "button";
       el.className = "chip";
-      el.textContent = s;
+      el.dataset.key = h.k;
+      el.setAttribute("aria-pressed", state.wittyGiftKey === h.k ? "true" : "false");
+      el.textContent = (VESSELS[h.k] || h.k) + " — " + h.why;
+      el.addEventListener("click", function () {
+        state.wittyGiftKey = h.k;
+        chips.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c === el ? "true" : "false"); });
+        var note = document.getElementById("ideaPicked");
+        note.textContent = "Locked in: " + (VESSELS[h.k] || h.k) + ". We'll start there.";
+      });
       chips.appendChild(el);
     });
+    var note = document.getElementById("ideaPicked");
+    if (!note) {
+      note = document.createElement("p"); note.id = "ideaPicked"; note.className = "okline"; note.setAttribute("aria-live", "polite");
+      note.style.marginTop = "8px"; chips.parentNode.appendChild(note);
+    }
+    note.textContent = state.wittyGiftKey ? "Preselected: " + (VESSELS[state.wittyGiftKey] || state.wittyGiftKey) + ". Tap another to switch." : "Tap one to preselect it.";
     document.getElementById("ideas").style.display = "block";
   }
   function keywordHits(t) {
     var hits = [];
-    oracle.forEach(function (o) { if (o.re.test(t)) hits.push(o.s); });
-    if (!hits.length) hits = ["🖼️ The Gallery Poster — when in doubt, make it enormous", "☕ The Ceremonial Mug — the classic for a reason"];
+    oracle.forEach(function (o) { if (o.re.test(t)) hits.push(o); });
+    if (!hits.length) hits = [{ k: "poster", why: "when in doubt, make it enormous" }, { k: "mug", why: "the classic for a reason" }];
     return hits;
   }
+  var EXAMPLES = [
+    "Dave. Drinks six coffees a day, cries at dog videos, will not shut up about his sourdough starter.",
+    "My sister Rachel. Marathon runner, terrible singer, believes every problem can be fixed with a spreadsheet.",
+    "Grandpa Moe. Tells the same fishing story, collects ties, refuses to retire from the grill."
+  ];
+  (function () {
+    var wrap = document.getElementById("exampleChips"), ta = document.getElementById("aboutText");
+    EXAMPLES.forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = t.split(". ")[0] + "…"; b.title = t;
+      b.addEventListener("click", function () {
+        ta.value = t; ta.focus();
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        oracleDone = false; var ob = document.getElementById("oracleBtn"); ob.textContent = "Consult the gift oracle →";
+      });
+      wrap.appendChild(b);
+    });
+  })();
   var oracleDone = false;
   document.getElementById("oracleBtn").addEventListener("click", function () {
     if (oracleDone) { show(cur + 1); return; }
@@ -724,8 +812,7 @@
       if (!d.gift) throw new Error(d.error || "riddles");
       state.witty = d;
       state.wittyGiftKey = d.gift.product;
-      var names = { mug: "☕ The Ceremonial Mug", tee: "👕 The Monument Tee", blanket: "🛋️ The Heirloom Blanket", poster: "🖼️ The Gallery Poster", cards: "🃏 The Parlour Deck" };
-      finish([(names[d.gift.product] || d.gift.product) + " — " + d.gift.reason + " (we\u2019ll preselect it)"]);
+      finish([{ k: d.gift.product, why: d.gift.reason }]);
     }).catch(function () { finish(keywordHits(t)); });
   });
 
