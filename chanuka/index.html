@@ -86,13 +86,21 @@
   .btn2 a:hover { background:var(--ink); color:var(--ground); }
   .btn2 a:focus-visible, a:focus-visible { outline:3px solid var(--gilt-bright); outline-offset:2px; }
 
-  .feature { margin-top:44px; display:grid; grid-template-columns:1fr 1fr; gap:0; background:var(--night); color:#F8F0D8; border-radius:18px; overflow:hidden; box-shadow:var(--shadow-card); }
-  .feature .pic { background:url(img/maccabee.webp) center 30%/cover; min-height:340px; }
-  .feature .txt { padding:34px 32px; display:flex; flex-direction:column; justify-content:center; gap:10px; }
-  .feature h2 { margin:0; font-size:clamp(28px,4vw,40px); line-height:1.1; text-wrap:balance; }
-  .feature p { margin:0; color:#D9DDF2; }
+  .featwrap { max-width:1180px; margin:22px auto 0; padding:0 16px; }
+  .feature { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); background:linear-gradient(135deg,#0A1446,#1F3B8C); color:#F8F0D8; border-radius:18px; overflow:hidden; box-shadow:var(--shadow-card); border:2px solid #C8A028; }
+  .feature .pic { position:relative; background:#0A1446; display:grid; place-items:center; padding:26px; }
+  .feature .pic img { width:100%; max-width:380px; aspect-ratio:1; object-fit:cover; border-radius:10px; box-shadow:0 0 0 3px #C8A028, 0 16px 40px rgba(0,0,0,.45); display:block; }
+  .feature .pic .cap { position:absolute; left:50%; bottom:6px; transform:translateX(-50%); font-size:12px; color:#F6D77A; letter-spacing:.06em; white-space:nowrap; }
+  .feature .txt { padding:34px 34px 34px 20px; display:flex; flex-direction:column; justify-content:center; gap:12px; }
+  .feature h2 { margin:0; font-size:clamp(34px,5vw,54px); line-height:1.02; letter-spacing:-.01em; }
+  .feature p { margin:0; color:#D9DDF2; font-size:17px; text-wrap:pretty; }
   .feature .eyebrow { color:#F6D77A; margin:0; }
-
+  .feature .flag { background:#B03A2E; color:#fff; padding:2px 7px; border-radius:3px; margin-right:6px; letter-spacing:.12em; }
+  .steps { list-style:none; margin:2px 0 6px; padding:0; display:grid; gap:6px; font-size:15px; }
+  .steps li { display:flex; align-items:baseline; gap:10px; }
+  .steps b { flex:none; width:24px; height:24px; border-radius:50%; background:#F6D77A; color:#1B1A10; display:inline-grid; place-items:center; font-size:13px; }
+  .steps .soft { color:#9FB0D8; font-size:13px; }
+  .btn.big { font-size:18px; padding:15px 28px; }
   footer { text-align:center; color:var(--ink-soft); font-size:13px; padding:24px 16px 40px; border-top:1px solid var(--line); }
   @media (max-width:760px) {
     .hero .inner { grid-template-columns:1fr; padding:28px 20px; text-align:center; }
@@ -100,7 +108,9 @@
     .btns { justify-content:center; }
     .hero img { max-width:280px; order:-1; }
     .feature { grid-template-columns:1fr; }
-    .feature .pic { min-height:260px; }
+    .feature .pic { padding:22px 22px 30px; }
+    .feature .pic img { max-width:300px; }
+    .feature .txt { padding:6px 22px 28px; }
   }
 </style>
 </head>
@@ -114,7 +124,7 @@
       <h1 id="h1">The Chanukah Collection<span class="heb" lang="he">נס גדול היה פה</span></h1>
       <p>Menorah tees, Maccabee posters, gelt-and-dreidel mugs, and the main event: your favorite face, reborn as a Maccabee. A great miracle happened here (it's the mug).</p>
       <div class="btns">
-        <a class="btn" href="/?style=maccabee&utm_source=chanuka&utm_medium=page&utm_campaign=maccabee#uploader">Make them a Maccabee</a>
+        <a class="btn big" href="/?style=maccabee&utm_source=chanuka&utm_medium=page&utm_campaign=maccabee#uploader">Make them a Maccabee →</a>
         <a class="btn ghost" href="#collection">See the collection</a>
       </div>
     </div>
@@ -123,6 +133,22 @@
 </section>
 
 <p id="thanks" hidden style="max-width:1180px;margin:18px auto 0;padding:14px 18px;background:var(--ground-raise);border:1px solid var(--gilt);border-radius:12px;text-align:center;font-weight:650">Order received. A great miracle is now being printed. A receipt is on its way to your inbox.</p>
+
+<div class="featwrap">
+  <section class="feature" aria-labelledby="f-h">
+    <div class="pic">
+      <img src="/img/style-maccabee.webp" width="420" height="420" alt="A curly-haired man with round glasses painted as a bronze-armored Maccabee warrior at sunrise" loading="eager">
+      <span class="cap">Dave, before and after a photo</span>
+    </div>
+    <div class="txt">
+      <div class="eyebrow"><span class="flag">New</span> Custom from their face</div>
+      <h2 id="f-h">Make them a Maccabee.</h2>
+      <p>Upload one photo. The atelier paints them in bronze armor with a sword raised at sunrise, then prints it on a mug, tee, blanket or poster. The preview is free.</p>
+      <ol class="steps"><li><b>1</b> Upload a photo</li><li><b>2</b> Watch them get painted <span class="soft">(play dreidel meanwhile)</span></li><li><b>3</b> Put them on anything</li></ol>
+      <div class="btns" style="margin-top:6px"><a class="btn big" href="/?style=maccabee&utm_source=chanuka&utm_medium=page&utm_campaign=maccabee#uploader">Make them a Maccabee →</a><a class="btn ghost" style="color:#F8F0D8" href="/?style=stained&utm_source=chanuka&utm_medium=page&utm_campaign=stained#uploader">Stained-glass version</a></div>
+    </div>
+  </section>
+</div>
 
 <section class="nights" aria-labelledby="nights-h">
   <div class="strip">
@@ -137,15 +163,7 @@
   <p id="buyerr" role="alert" style="color:var(--seal);font-size:14px;margin:0 0 12px"></p>
   <div class="grid" id="grid"></div>
 
-  <section class="feature" aria-labelledby="f-h">
-    <div class="pic" role="img" aria-label="Maccabee warrior at sunrise"></div>
-    <div class="txt">
-      <div class="eyebrow">The flagship</div>
-      <h2 id="f-h">Your face. Bronze armor. A sword raised at sunrise.</h2>
-      <p>Upload one photo and the atelier paints them as a hero of the Hasmonean revolt (or as a stained-glass saint of the eight nights), then prints it on a mug, tee, blanket or poster. Previews are free, and you can play dreidel while it paints.</p>
-      <div class="btns" style="margin-top:8px"><a class="btn ghost" style="color:#F8F0D8" href="/?style=stained&utm_source=chanuka&utm_medium=page&utm_campaign=stained#uploader">Stained-glass version</a><a class="btn" href="/?style=maccabee&utm_source=chanuka&utm_medium=page&utm_campaign=maccabee#uploader">Start with a photo</a></div>
-    </div>
-  </section>
+
 </main>
 
 <footer>DoppelGifter · The Chanukah Collection · Questions? <a href="mailto:hello@doppelgifter.com">hello@doppelgifter.com</a></footer>

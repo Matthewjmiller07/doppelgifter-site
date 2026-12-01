@@ -204,6 +204,19 @@
   .choice img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
   #giftOpts { margin-top: 18px; }
   #giftOpts .chip[aria-pressed="true"] { border-color: var(--gilt); background: color-mix(in srgb, var(--gilt-bright) 20%, var(--ground-raise)); font-weight: 650; }
+  /* Chanukah landing (?style=maccabee|stained from /chanuka/) */
+  body.chanukaLanding #heroArt .framed { box-shadow: 0 0 0 3px var(--gilt-bright), 0 14px 40px rgba(10,20,70,.35); }
+  body.chanukaLanding #heroCopy h1 { color: #1F3B8C; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.chanukaLanding #heroCopy h1 { color: #F6D77A; } }
+  body.chanukaLanding #heroCopy .qnum { color: var(--seal); }
+  body.chanukaLanding #heroCopy .btn[data-next] { font-size: 18px; padding: 15px 28px; }
+  .choice.featured { position: relative; grid-column: span 2; }
+  .choice.featured img { aspect-ratio: 16 / 10; object-position: 50% 28%; }
+  @media (max-width: 640px) { .choice.featured { grid-column: auto; } }
+  .pickedtag {
+    position: absolute; top: 18px; left: 18px; z-index: 2; background: var(--gilt-bright); color: #1B1A10;
+    font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; padding: 4px 9px; border-radius: 4px;
+  }
   .newtag {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10px; font-weight: 700;
     letter-spacing: 0.12em; text-transform: uppercase; color: #fff; background: var(--seal);
@@ -1365,9 +1378,45 @@
   } else if (location.search.indexOf("order=cancelled") !== -1) {
     document.querySelector("#s0 .lede").innerHTML = "Checkout abandoned. <em>Cold feet? They deserve immortality. The mug waits.</em>";
   }
-  // /chanuka/ links here with ?style=maccabee (or stained): preselect that style card
+  // /chanuka/ links here with ?style=maccabee (or stained): make that style front and center
+  // (themed hero, upload-first button, the chosen card leads the style grid) and preselect it.
+  var LANDING = {
+    maccabee: { name: "The Maccabee", eyebrow: "Chanukah · The Maccabee", h1: "Their face.<br>As a Maccabee.",
+      lede: "Upload one photo and the atelier paints them as a bronze-armored hero of the Hasmonean revolt, sword raised at sunrise. Then we put it on a mug, tee, blanket or poster. <em>A great miracle happened here. It is their jawline.</em>",
+      art: "img/style-maccabee.webp", alt: "A curly-haired man with round glasses painted as a bronze-armored Maccabee warrior at sunrise", plaque: "\"Dave, Hero of the Revolt\", oil on canvas",
+      s1: "First: the face that will lead the Maccabees.", pick: "You picked The Maccabee from the Chanukah collection. Not feeling it? Choose another below." },
+    stained: { name: "The Stained-Glass Light", eyebrow: "Chanukah · Stained-Glass Light", h1: "Their face.<br>In stained glass.",
+      lede: "Upload one photo and the atelier turns them into a luminous stained-glass portrait, haloed by eight nights of flames. Then we put it on a mug, tee, blanket or poster.",
+      art: "img/style-stained.webp", alt: "A curly-haired man with round glasses as a stained-glass portrait haloed by flames", plaque: "\"Dave, Saint of the Eight Nights\", stained glass",
+      s1: "First: the face to set aglow.", pick: "You picked The Stained-Glass Light from the Chanukah collection. Not feeling it? Choose another below." }
+  };
   try {
     var wantStyle = new URLSearchParams(location.search).get("style");
+    var L = LANDING[wantStyle];
+    if (L) {
+      document.body.classList.add("chanukaLanding");
+      document.title = L.name + " — DoppelGifter";
+      var hc = document.getElementById("heroCopy");
+      hc.querySelector(".qnum").textContent = L.eyebrow;
+      hc.querySelector("h1").innerHTML = L.h1;
+      hc.querySelector(".lede").innerHTML = L.lede;
+      var go = hc.querySelector("[data-next]"); go.textContent = "Upload their photo →";
+      hc.querySelectorAll("a.btn.ghost").forEach(function (a) { a.style.display = "none"; });
+      var ha = document.getElementById("heroArt");
+      var hi = ha.querySelector("img"); hi.src = L.art; hi.alt = L.alt;
+      ha.querySelector(".plaque").textContent = L.plaque;
+      var s1h = document.querySelector("#s1 h2"); if (s1h) s1h.textContent = L.s1;
+      // the chosen card leads the grid, flagged; the rest follow
+      var grid = document.getElementById("styleGrid");
+      var chosen = grid.querySelector('.choice[data-style="' + L.name + '"]');
+      if (chosen) {
+        grid.insertBefore(chosen, grid.firstChild);
+        chosen.classList.add("featured");
+        var tag = document.createElement("span"); tag.className = "pickedtag"; tag.textContent = "Your pick";
+        chosen.insertBefore(tag, chosen.firstChild);
+        var lede3 = document.querySelector("#s3 .lede"); if (lede3) lede3.textContent = L.pick;
+      }
+    }
     Object.keys(STYLE_KEYS).forEach(function (name) {
       if (STYLE_KEYS[name] === wantStyle) {
         var card = document.querySelector('#styleGrid .choice[data-style="' + name.replace(/"/g, "") + '"]');
