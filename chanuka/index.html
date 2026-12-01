@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chanukah Collection — DoppelGifter</title>
+<meta name="description" content="Eight nights of epic custom Chanukah merch: menorah tees, Maccabee posters, gelt mugs, and your face as a Maccabee.">
+<meta property="og:title" content="The Chanukah Collection — DoppelGifter">
+<meta property="og:description" content="Eight nights. Nine lights. One absurdly epic collection.">
+<meta property="og:image" content="https://doppelgifter.com/chanuka/img/maccabee.webp">
+<style>
+  :root {
+    --ground:#F5F1E6; --ground-raise:#FDFBF4; --ink:#1E3329; --ink-soft:#52655B; --line:#D8D0BC;
+    --gilt:#A87F1F; --gilt-bright:#C8A028; --seal:#B03A2E; --night:#0A1446; --night2:#1F3B8C;
+    --shadow:0 2px 14px rgba(30,51,41,.10); --shadow-card:0 10px 30px rgba(30,51,41,.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ground:#142720; --ground-raise:#1C332A; --ink:#EDE6D3; --ink-soft:#9FB0A4;
+      --line:#2E4A3D; --gilt:#C8A028; --gilt-bright:#DDBA4A; --seal:#C4483B; --shadow:0 2px 18px rgba(0,0,0,.35); --shadow-card:0 12px 34px rgba(0,0,0,.5); }
+  }
+  :root[data-theme="dark"] { --ground:#142720; --ground-raise:#1C332A; --ink:#EDE6D3; --ink-soft:#9FB0A4;
+    --line:#2E4A3D; --gilt:#C8A028; --gilt-bright:#DDBA4A; --seal:#C4483B; --shadow:0 2px 18px rgba(0,0,0,.35); --shadow-card:0 12px 34px rgba(0,0,0,.5); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body { background:var(--ground); color:var(--ink); line-height:1.5; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  h1,h2,h3,.serif { font-family:"Palatino","Iowan Old Style","Book Antiqua","Palatino Linotype",Georgia,serif; font-weight:500; }
+  .heb { font-family:"SBL Hebrew","Taamey Frank CLM","David","Times New Roman",serif; direction:rtl; unicode-bidi:isolate; }
+  a { color:inherit; }
+  #brandbar { text-align:center; padding:16px 16px 0; }
+  #brandbar a { font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; text-decoration:none; }
+  #brandbar b { color:var(--gilt); }
+  .eyebrow { font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--gilt); font-weight:700; margin-bottom:12px; }
+
+  /* hero: night sky */
+  .hero { position:relative; margin:16px auto 0; max-width:1180px; border-radius:18px; overflow:hidden; color:#F8F0D8;
+    background:radial-gradient(ellipse at 50% 30%, var(--night2), var(--night) 70%); box-shadow:var(--shadow-card); }
+  .hero .inner { display:grid; grid-template-columns:1.1fr .9fr; gap:8px; align-items:center; padding:40px 36px; }
+  .hero h1 { font-size:clamp(38px,7vw,68px); line-height:1.02; margin:0 0 12px; letter-spacing:-.01em; text-wrap:balance; }
+  .hero h1 .heb { display:block; font-size:.55em; color:#F6D77A; margin-top:8px; letter-spacing:0; }
+  .hero p { font-size:17px; max-width:44ch; color:#D9DDF2; margin:0 0 20px; text-wrap:pretty; }
+  .hero .eyebrow { color:#F6D77A; }
+  .hero img { width:100%; max-width:340px; max-height:460px; object-fit:cover; object-position:50% 30%; justify-self:center; border-radius:12px; display:block; }
+  .btns { display:flex; flex-wrap:wrap; gap:10px; }
+  .btn { display:inline-block; font:inherit; font-weight:650; padding:12px 22px; border-radius:8px; background:#F6D77A; color:#1B1A10; text-decoration:none; border:1px solid #F6D77A; }
+  .btn.ghost { background:transparent; color:#F8F0D8; border-color:rgba(248,240,216,.5); }
+  .btn:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+
+  /* candle strip */
+  .nights { max-width:1180px; margin:26px auto 0; padding:0 16px; }
+  .strip { background:var(--ground-raise); border:1px solid var(--line); border-radius:14px; padding:18px 14px 14px; box-shadow:var(--shadow); }
+  .strip h2 { margin:0 0 4px; font-size:22px; text-align:center; }
+  #count { text-align:center; color:var(--ink-soft); font-size:14px; margin:0 0 14px; min-height:1.4em; }
+  .candles { display:flex; justify-content:center; align-items:flex-end; gap:clamp(6px,2.4vw,22px); }
+  .cd { display:flex; flex-direction:column; align-items:center; width:clamp(26px,8vw,54px); }
+  .cd.shamash { margin:0 clamp(4px,1.5vw,14px); }
+  .fl { width:60%; aspect-ratio:3/4.4; border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+    background:radial-gradient(circle at 50% 70%, #FFF3B0 0 25%, #FFB52E 60%, #F08A1C); box-shadow:0 0 18px 6px rgba(255,181,46,.55);
+    opacity:0; transform:scale(.6); transition:opacity .5s, transform .5s; animation:flick 1.6s ease-in-out infinite alternate; }
+  .cd.lit .fl { opacity:1; transform:scale(1); }
+  .wax { width:34%; height:44px; background:linear-gradient(90deg,#E9DFC2,#FFF6DC,#E9DFC2); border-radius:3px; margin-top:3px; }
+  .shamash .wax { height:62px; }
+  .cd small { margin-top:6px; font-size:11px; color:var(--ink-soft); font-weight:600; }
+  .cd.today small { color:var(--seal); }
+  @keyframes flick { from { transform:scale(1) rotate(-2deg);} to { transform:scale(1.06) rotate(2deg);} }
+  @media (prefers-reduced-motion: reduce) { .fl { animation:none; transition:none; } }
+
+  main { max-width:1180px; margin:0 auto; padding:8px 16px 64px; }
+  .sec-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); margin:40px 0 20px; padding-bottom:8px; }
+  .sec-head h2 { margin:0; font-size:28px; }
+  .sec-head span { color:var(--ink-soft); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px; }
+  .card { background:var(--ground-raise); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column; }
+  .stage { aspect-ratio:1/1; display:grid; place-items:center; padding:16px; position:relative; }
+  .stage svg { width:100%; height:100%; display:block; filter:drop-shadow(0 12px 14px rgba(0,0,0,.25)); }
+  .body { padding:16px 18px 20px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .body h3 { margin:0; font-size:22px; line-height:1.2; }
+  .body h3 .heb { color:var(--gilt); font-size:18px; margin-left:8px; display:inline-block; }
+  .body p { margin:0; color:var(--ink-soft); font-size:14.5px; text-wrap:pretty; }
+  .tag { align-self:flex-start; font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:var(--seal); }
+  .btn2 { margin-top:auto; padding-top:10px; }
+  .btn2 a { display:block; text-align:center; font-weight:650; text-decoration:none; padding:11px 16px; border-radius:8px; border:1px solid var(--ink); }
+  .btn2 a:hover { background:var(--ink); color:var(--ground); }
+  .btn2 a:focus-visible, a:focus-visible { outline:3px solid var(--gilt-bright); outline-offset:2px; }
+
+  .feature { margin-top:44px; display:grid; grid-template-columns:1fr 1fr; gap:0; background:var(--night); color:#F8F0D8; border-radius:18px; overflow:hidden; box-shadow:var(--shadow-card); }
+  .feature .pic { background:url(img/maccabee.webp) center 30%/cover; min-height:340px; }
+  .feature .txt { padding:34px 32px; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  .feature h2 { margin:0; font-size:clamp(28px,4vw,40px); line-height:1.1; text-wrap:balance; }
+  .feature p { margin:0; color:#D9DDF2; }
+  .feature .eyebrow { color:#F6D77A; margin:0; }
+
+  footer { text-align:center; color:var(--ink-soft); font-size:13px; padding:24px 16px 40px; border-top:1px solid var(--line); }
+  @media (max-width:760px) {
+    .hero .inner { grid-template-columns:1fr; padding:28px 20px; text-align:center; }
+    .hero p { margin-left:auto; margin-right:auto; }
+    .btns { justify-content:center; }
+    .hero img { max-width:280px; order:-1; }
+    .feature { grid-template-columns:1fr; }
+    .feature .pic { min-height:260px; }
+  }
+</style>
+</head>
+<body>
+<div id="brandbar"><a href="/">Doppel<b>Gifter</b> · Fine Commemorative Goods</a></div>
+
+<section class="hero" aria-labelledby="h1">
+  <div class="inner">
+    <div>
+      <div class="eyebrow">Eight nights · Nine lights · One collection</div>
+      <h1 id="h1">The Chanukah Collection<span class="heb" lang="he">נס גדול היה פה</span></h1>
+      <p>Menorah tees, Maccabee posters, gelt-and-dreidel mugs, and the main event: your favorite face, reborn as a Maccabee. A great miracle happened here (it's the mug).</p>
+      <div class="btns">
+        <a class="btn" href="/?utm_source=chanuka&utm_medium=page&utm_campaign=maccabee#uploader">Make them a Maccabee</a>
+        <a class="btn ghost" href="#collection">See the collection</a>
+      </div>
+    </div>
+    <img src="img/maccabee.webp" width="864" height="1152" alt="A Maccabee warrior at sunrise, sword raised, bronze shield at his side" fetchpriority="high">
+  </div>
+</section>
+
+<section class="nights" aria-labelledby="nights-h">
+  <div class="strip">
+    <h2 id="nights-h">Night by night</h2>
+    <p id="count" aria-live="polite"></p>
+    <div class="candles" id="candles" role="img" aria-label="Chanukah candles"></div>
+  </div>
+</section>
+
+<main id="collection">
+  <div class="sec-head"><h2>The collection</h2><span>Printed to order</span></div>
+  <div class="grid" id="grid"></div>
+
+  <section class="feature" aria-labelledby="f-h">
+    <div class="pic" role="img" aria-label="Maccabee warrior at sunrise"></div>
+    <div class="txt">
+      <div class="eyebrow">The flagship</div>
+      <h2 id="f-h">Your face. Bronze armor. A sword raised at sunrise.</h2>
+      <p>Upload one photo and the atelier paints them as a hero of the Hasmonean revolt, then puts the result on a mug, tee, blanket or poster. Previews are free.</p>
+      <div class="btns" style="margin-top:8px"><a class="btn" href="/?utm_source=chanuka&utm_medium=page&utm_campaign=maccabee#uploader">Start with a photo</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>DoppelGifter · The Chanukah Collection · Questions? <a href="mailto:hello@doppelgifter.com">hello@doppelgifter.com</a></footer>
+
+<script>
+// Chanukah 5787: first candle lit the evening of Fri Dec 4, 2026 (25 Kislev begins that sunset); last night is Dec 11.
+var FIRST = new Date(2026, 11, 4, 17, 0); // local 5pm Dec 4
+var NIGHTS = 8, DAY = 864e5;
+(function candles() {
+  var now = new Date(), n = Math.floor((now - FIRST) / DAY) + 1; // nights lit so far (evening-based)
+  var lit = Math.max(0, Math.min(NIGHTS, n));
+  var el = document.getElementById("candles"), html = "";
+  for (var i = 1; i <= 9; i++) {
+    var sh = i === 5, night = i < 5 ? i : i - 1;          // 4 left, shamash, 4 right
+    var on = sh ? lit > 0 : night <= lit;
+    html += '<div class="cd' + (sh ? ' shamash' : '') + (on ? ' lit' : '') + (!sh && night === lit ? ' today' : '') + '">' +
+      '<div class="fl"></div><div class="wax"></div><small>' + (sh ? "★" : night) + '</small></div>';
+  }
+  el.innerHTML = html;
+  el.setAttribute("aria-label", lit ? lit + " of 8 Chanukah candles lit" : "No Chanukah candles lit yet");
+  var c = document.getElementById("count");
+  if (now < FIRST) {
+    var d = Math.ceil((FIRST - now) / DAY);
+    c.textContent = d <= 1 ? "The first candle is lit tonight." : d + " days until the first candle (Friday evening, Dec 4).";
+  } else if (n <= NIGHTS) c.textContent = "Night " + n + " of 8. Happy Chanukah!";
+  else c.textContent = "Chanukah has passed. See you next year, with better merch.";
+})();
+
+// product mockups: art is drawn straight onto simple product silhouettes
+var SKY = '<defs><radialGradient id="sk" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#1F3B8C"/><stop offset="1" stop-color="#0A1446"/></radialGradient>';
+var ITEMS = [
+  { tag: "Bestseller", name: "The Nine Lights Tee", heb: "תשעה נרות", blurb: "Gold menorah on midnight navy, all nine flames lit. Soft ringspun cotton.",
+    svg: '<svg viewBox="0 0 400 400"><path d="M110 60 L160 44 Q200 74 240 44 L290 60 L360 110 L326 160 L296 142 L296 350 L104 350 L104 142 L74 160 L40 110 Z" fill="#14246B" stroke="#0A1446" stroke-width="3"/><image href="img/menorah.svg" x="128" y="108" width="144" height="144"/></svg>' },
+  { tag: "New", name: "The Maccabee Poster", heb: "מכבי", blurb: "A hero at sunrise, framed in gold. 18×24 museum-matte print.",
+    svg: '<svg viewBox="0 0 400 400"><rect x="96" y="30" width="208" height="340" fill="#C8A028" rx="3"/><rect x="108" y="42" width="184" height="316" fill="#fff"/><image href="img/maccabee.webp" x="114" y="48" width="172" height="228" preserveAspectRatio="xMidYMid slice"/><text x="200" y="312" text-anchor="middle" font-family="Palatino,Georgia,serif" font-size="22" fill="#0A1446" letter-spacing="3">MACCABEE</text><text x="200" y="336" text-anchor="middle" font-family="Palatino,Georgia,serif" font-size="10" fill="#A87F1F" letter-spacing="2">165 BCE · CHAG URIM</text></svg>' },
+  { tag: "Classic", name: "The Gelt Mug", heb: "גלט", blurb: "Dreidels and gold coins wrap all the way around. 11 oz ceramic.",
+    svg: '<svg viewBox="0 0 400 400"><defs><clipPath id="mc"><rect x="86" y="96" width="190" height="210" rx="14"/></clipPath></defs><path d="M276 140 q64 6 64 60 q0 56 -64 62" fill="none" stroke="#e9e6dc" stroke-width="22"/><rect x="86" y="96" width="190" height="210" rx="14" fill="#1F3B8C"/><g clip-path="url(#mc)"><image href="img/dreidel-pattern.webp" x="86" y="96" width="190" height="190" preserveAspectRatio="xMidYMid slice"/><rect x="86" y="96" width="190" height="210" fill="url(#ms)"/></g><defs><linearGradient id="ms" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs><ellipse cx="181" cy="96" rx="95" ry="12" fill="#0A1446"/></svg>' },
+  { tag: "Cozy", name: "The Eight Nights Blanket", heb: "שמונה לילות", blurb: "Gelt and dreidel pattern, 50×60 plush fleece. For Latke-stained laps.",
+    svg: '<svg viewBox="0 0 400 400"><defs><pattern id="bp" width="130" height="130" patternUnits="userSpaceOnUse"><image href="img/dreidel-pattern.webp" width="130" height="130"/></pattern></defs><path d="M60 90 Q200 70 340 90 L352 300 Q200 330 48 300 Z" fill="url(#bp)" stroke="#0A1446" stroke-width="3"/><path d="M60 90 Q200 70 340 90 L352 300 Q200 330 48 300 Z" fill="none" stroke="#F6D77A" stroke-width="8" stroke-dasharray="2 10" stroke-linecap="round"/></svg>' },
+  { tag: "Sticker", name: "The Sufganiyah Badge", heb: "סופגניה", blurb: "A retro sunburst of jelly donuts and the oil that started it all. Die-cut vinyl.",
+    svg: '<svg viewBox="0 0 400 400"><defs><clipPath id="cc"><circle cx="200" cy="200" r="150"/></clipPath></defs><circle cx="200" cy="200" r="160" fill="#fff"/><g clip-path="url(#cc)"><image href="img/sufganiyot.webp" x="50" y="50" width="300" height="300"/></g><circle cx="200" cy="200" r="150" fill="none" stroke="#0A1446" stroke-width="5"/></svg>' },
+  { tag: "Statement", name: "The Menorah Tote", heb: "חנוכיה", blurb: "Carry the light. Heavy canvas, long handles, nine flames.",
+    svg: '<svg viewBox="0 0 400 400"><path d="M140 110 q0 -70 60 -70 q60 0 60 70" fill="none" stroke="#C8B98B" stroke-width="14"/><rect x="80" y="110" width="240" height="250" rx="6" fill="#EFE6CD" stroke="#C8B98B" stroke-width="3"/><image href="img/menorah.svg" x="110" y="140" width="180" height="180"/></svg>' }
+];
+var grid = document.getElementById("grid");
+grid.innerHTML = ITEMS.map(function (it) {
+  return '<article class="card"><div class="stage" style="background:linear-gradient(160deg,#EDE6D3,#D8CFB4)">' + it.svg + '</div>' +
+    '<div class="body"><span class="tag">' + it.tag + '</span><h3>' + it.name + '<span class="heb" lang="he">' + it.heb + '</span></h3><p>' + it.blurb + '</p>' +
+    '<div class="btn2"><a href="mailto:hello@doppelgifter.com?subject=' + encodeURIComponent("Chanukah merch: " + it.name) + '">Ask about this piece</a></div></div></article>';
+}).join("");
+</script>
+</body>
+</html>
