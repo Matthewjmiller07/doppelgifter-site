@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crdgm: the startup bluffing game</title>
+<meta name="description" content="Balderdash for startups. One definition is real. Your friends wrote the rest. Play online with friends, then get the card game.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://doppelgifter.com/crdgm/">
+<meta property="og:title" content="crdgm: the startup bluffing game">
+<meta property="og:description" content="One definition is real. Your friends wrote the rest.">
+<meta property="og:image" content="https://doppelgifter.com/crdgm/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F7D32E">
+<link rel="preload" href="fonts/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="site">
+  <header class="bar">
+    <a href="/">By DoppelGifter</a>
+    <a href="#want">Get the card game</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>crdgm</h1>
+      <div class="pitch">
+        <p class="lead">Balderdash for startups. One definition is real. Your friends wrote the rest.</p>
+        <div class="row">
+          <button class="btn" id="host">Play online with friends</button>
+          <button class="btn alt" id="taste">Try 5 cards solo</button>
+          <button class="link" id="join">Join with a code</button>
+        </div>
+      </div>
+      <div class="fan" id="fan" aria-hidden="true"></div>
+    </section>
+
+    <section class="wrap" id="cards">
+      <h2>Go on, guess. Then flip.</h2>
+      <p class="sub">Every name in the deck is a real company. The pictures are no help at all.</p>
+      <div class="grid" id="samples"></div>
+    </section>
+
+    <section class="trailer">
+      <div class="wrap">
+        <h2>The trailer cost more than the vowels</h2>
+        <video controls playsinline preload="none" poster="media/poster.jpg" src="media/trailer.mp4"></video>
+      </div>
+    </section>
+
+    <section class="wrap rules">
+      <h2>How a round goes</h2>
+      <ol>
+        <li><b>A name comes up.</b> Something like Flooz. All 2 to 10 of you see it on your own phones.</li>
+        <li><b>You make up what it does.</b> You have 90 seconds to write a definition people will fall for.</li>
+        <li><b>Everybody votes.</b> The true one is hidden among the fakes. Find it for 2 points, and take 1 for every friend you fool.</li>
+      </ol>
+      <p class="note">Some cards are <b>pivots</b>: you know the company, but not what it was before.</p>
+    </section>
+
+    <section class="mint" id="mint">
+      <div class="wrap mintgrid">
+        <div>
+          <h2>Mint your own card</h2>
+          <p class="sub">Invent a startup and we'll draw it in about 20 seconds. You get two.</p>
+          <form id="mintform">
+            <label for="mname">Startup name</label>
+            <input id="mname" maxlength="24" required placeholder="Blorpt" autocomplete="off">
+            <label for="mpitch">What it does <span>(or leave it blank and we'll bluff)</span></label>
+            <input id="mpitch" maxlength="90" placeholder="Uber for apologies" autocomplete="off">
+            <div class="row">
+              <button class="btn">Mint it</button>
+              <button type="button" class="link" id="dice">Name it for me</button>
+            </div>
+            <p class="msg" id="mintmsg" role="status"></p>
+          </form>
+        </div>
+        <div id="mintout"></div>
+      </div>
+    </section>
+
+    <section class="want" id="want">
+      <img src="media/table.webp" width="1600" height="1067" loading="lazy" alt="Mockup of the crdgm box on a table, with the Toast, Flooz and Boo.com cards dealt in front of it">
+      <div class="wrap wantgrid">
+        <div>
+          <h2>The card game is coming</h2>
+          <p class="sub">Same lies, real cardboard. The box gets the full deck, including the cards we don't deal online. Leave your email and we'll tell you the day it's on sale.</p>
+          <p class="sub"><small>That's a mockup in the photo. The finished box may change.</small></p>
+        </div>
+        <div id="leadslot"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>crdgm is a parody party game. It isn't affiliated with or endorsed by any company in the deck, and every wrong answer is made up. Card art is AI-generated.</p>
+    <p><a href="/">DoppelGifter</a> &nbsp; <a href="/charades.html">Doppel Charades</a></p>
+  </footer>
+</div>
+
+<div id="game" hidden></div>
+<script src="deck.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
