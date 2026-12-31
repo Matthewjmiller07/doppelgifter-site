@@ -254,6 +254,17 @@
     return rpc("act", { p_token: room.token, p_action: action, p_round: s.round, p_value: value == null ? null : value })
       .then(refresh).catch(function (e) { if (msg) msg.textContent = oops(e); throw e; });
   }
+  // Pack changes go out one at a time, latest choice last, so quick flips can't land out of order.
+  var packWant = null, packSend = null;
+  function setPacks(ids, s, msg) {
+    on = ids; packWant = ids;
+    if (!packSend) packSend = (function send() {
+      var sent = packWant;
+      return rpc("act", { p_token: room.token, p_action: "packs", p_round: s.round, p_value: sent.join(",") })
+        .then(function () { if (packWant !== sent) return send(); });
+    })().catch(function (e) { msg.textContent = oops(e); lastKey = ""; }).then(function () { packWant = packSend = null; return refresh(); });
+  }
+  function start(s, msg) { return Promise.resolve(packSend).then(function () { return act("start", s, null, msg); }); }
   function clock() {
     var el = game.querySelector(".clock"); if (!el) return;
     var n = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
@@ -272,6 +283,7 @@
   }
 
   function paint(s) {
+    if (packWant && s.host) s.packs = packWant; // a poll must not undo a switch still being sent
     endsAt = Date.now() + s.secs * 1000;
     // Rebuild the screen only when something you act on changed, so typing is never interrupted.
     var key = [s.phase, s.round, s.mine, s.myvote, s.host || s.packs].join("|") + (s.phase === "lobby" ? s.players.map(function (p) { return p.id + p.here; }) : "");
@@ -282,12 +294,12 @@
     var head = h("span", {}, s.code + ", round " + s.round + " of " + s.rounds), timer = h("span", { class: "clock", role: "timer" });
 
     // The host switches packs before each game; everyone else sees what's on.
-    var packs = s.host ? packPicker(s.packs, function (ids) { on = ids; act("packs", s, ids.join(","), msg).catch(function () {}); })
+    var packs = s.host ? packPicker(s.packs, function (ids) { setPacks(ids, s, msg); })
       : h("p", { class: "sub" }, "Packs: " + packNames(s.packs));
 
     if (s.phase === "lobby") {
       var url = location.origin + location.pathname + "?room=" + s.code, ready = s.players.filter(function (p) { return p.here; }).length > 1;
-      var go = h("button", { class: "btn", disabled: !ready, onclick: function () { go.disabled = true; act("start", s, null, msg).catch(function () { go.disabled = false; }); } }, "Start the game");
+      var go = h("button", { class: "btn", disabled: !ready, onclick: function () { go.disabled = true; start(s, msg).catch(function () { go.disabled = false; }); } }, "Start the game");
       show(bar(), h("div", { class: "panel" }, h("h2", {}, "Room code"), h("div", { class: "code" }, s.code), people(s),
         h("div", { class: "row" }, s.host ? go : null, h("button", { class: "btn alt", style: "background:var(--sun)", onclick: function () { share(this, "Join my crdgm room, code " + s.code + ".", url); } }, "Invite people")), packs,
         h("p", { class: "sub" }, s.host ? (ready ? "Start when everyone's in." : "You need at least one more player.") : "Waiting for the host to start."), msg));
@@ -324,7 +336,7 @@
       show(bar(head), h("div", { class: "stage" }, card(s.card), h("div", {}, h("h2", {}, s.card.fact), h("div", { class: "opts" }, rows), table(s), nx, msg)));
     } else {
       var top = s.players.filter(function (p) { return p.score === s.players[0].score; });
-      var again = h("button", { class: "btn", onclick: function () { again.disabled = true; act("start", s, null, msg).catch(function () { again.disabled = false; }); } }, "Play again");
+      var again = h("button", { class: "btn", onclick: function () { again.disabled = true; start(s, msg).catch(function () { again.disabled = false; }); } }, "Play again");
       show(bar(h("span", {}, s.code)), h("div", { class: "panel" }, h("h2", {}, top.length > 1 ? "It's a tie: " + top.map(function (p) { return p.name; }).join(" and ") : top[0].name + " is the best liar here"), table(s),
         h("div", { class: "row" }, s.host ? again : h("p", {}, "The host can start another round."),
           h("button", { class: "link", onclick: function () { close(); $("mint").scrollIntoView(); } }, "Mint your own card")),
