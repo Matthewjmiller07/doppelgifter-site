@@ -173,10 +173,10 @@
   }
 
   /* ---------- taster ---------- */
-  // Up to 5 cards, taken evenly from the packs that are on.
+  // Up to 8 cards, taken evenly from the packs that are on.
   function soloHand() {
     var piles = shuffle(on).map(function (id) { return shuffle(TASTER.filter(function (c) { return c.pack === id; })); }), hand = [];
-    for (var r = 0; r < 5; r++) piles.forEach(function (p) { if (p[r] && hand.length < 5) hand.push(p[r]); });
+    for (var r = 0; r < 8; r++) piles.forEach(function (p) { if (p[r] && hand.length < 8) hand.push(p[r]); });
     return shuffle(hand);
   }
   function solo() {
