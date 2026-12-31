@@ -39,11 +39,31 @@
   function question(c) { return c.kind === "pivot" ? "What was it before the pivot?" : "What did it do?"; }
   function card(c, art) {
     return h("div", { class: "card " + (c.kind || "") },
+      c.pack && c.pack !== "core" ? h("span", { class: "tag" }, packName(c.pack)) : null,
       h("img", { class: "art", src: art || "art/" + c.id + ".webp", alt: "", width: 640, height: 640 }),
       h("div", { class: "words" },
         h("div", { class: "nm" + (c.name.length > 9 ? " long" : "") }, c.name),
         h("div", { class: "q" }, c.definition || question(c))));
   }
+
+  /* ---------- packs ---------- */
+  var PACKS = window.CRDGM_PACKS, on = ["core"];
+  function packName(id) { return PACKS.filter(function (p) { return p.id === id; }).map(function (p) { return p.name; })[0] || id; }
+  function packNames(ids) { return ids.map(packName).join(", "); }
+  // Switches for each pack. One always stays on, so there is always something to deal.
+  function packPicker(chosen, changed) {
+    chosen = chosen.slice();
+    return h("fieldset", { class: "packpick" }, h("legend", {}, "Packs"), PACKS.map(function (p) {
+      var box = h("input", { type: "checkbox", role: "switch", checked: chosen.indexOf(p.id) >= 0, onchange: function () {
+        if (!box.checked && chosen.length === 1) { box.checked = true; return; }
+        chosen = PACKS.map(function (x) { return x.id; }).filter(function (id) { return id === p.id ? box.checked : chosen.indexOf(id) >= 0; });
+        changed(chosen);
+      } });
+      return h("label", {}, h("img", { src: "art/" + p.art + ".webp", alt: "", width: 640, height: 640, loading: "lazy" }),
+        h("span", { class: "pn" }, p.name, h("small", {}, p.cards + " cards")), box);
+    }));
+  }
+  function sitePacks() { $("packslot").replaceChildren(packPicker(on, function (ids) { on = ids; })); }
 
   /* ---------- landing ---------- */
   [["toast", "Toast"], ["cockroach", "Cockroach Labs"], ["juicero", "Juicero"], ["hipmunk", "Hipmunk"], ["boo", "Boo.com"]].forEach(function (x, i) {
@@ -137,6 +157,7 @@
     if (location.search) history.replaceState(null, "", location.pathname);
     game.hidden = true; site.hidden = false; game.replaceChildren(); window.scrollTo(0, 0);
     if (!$("leadslot").firstChild) $("leadslot").append(leadForm());
+    sitePacks();
   }
   function bar(middle) {
     return h("div", { class: "gbar" }, h("span", { class: "logo" }, "crdgm"), middle || "", h("button", { class: "link", onclick: close }, "Leave"));
@@ -152,10 +173,15 @@
   }
 
   /* ---------- taster ---------- */
-  var N = TASTER.length;
+  // Up to 5 cards, taken evenly from the packs that are on.
+  function soloHand() {
+    var piles = shuffle(on).map(function (id) { return shuffle(TASTER.filter(function (c) { return c.pack === id; })); }), hand = [];
+    for (var r = 0; r < 5; r++) piles.forEach(function (p) { if (p[r] && hand.length < 5) hand.push(p[r]); });
+    return shuffle(hand);
+  }
   function solo() {
     open();
-    var cards = shuffle(TASTER), i = 0, score = 0;
+    var cards = soloHand(), N = cards.length, i = 0, score = 0, vc = on.length === 1 && on[0] !== "core" ? on[0] : "";
     function deal() {
       var c = cards[i], done = false, fact = h("div", { "aria-live": "polite" });
       var opts = shuffle([c.truth].concat(c.decoys)).map(function (t) {
@@ -172,11 +198,14 @@
         h("div", { class: "stage" }, card(c), h("div", {}, h("h2", {}, question(c)), h("div", { class: "opts" }, opts), fact)));
     }
     function end() {
-      var t = score === N ? "You've seen too many pitch decks." : score >= 3 ? "Partner material." : score >= 1 ? "You'd have funded Juicero." : "Please don't angel invest.";
+      var t = score === N ? "You've seen too many pitch decks." : score >= N / 2 ? "Partner material." : score >= 1 ? "You'd have funded Juicero." : "Please don't angel invest.";
+      var brag = "I got " + score + "/" + N + (vc ? " on the " + packName(vc) + " pack of" : " on") + " crdgm, the startup bluffing game. " + t;
+      var link = "https://doppelgifter.com/crdgm/" + (vc ? vc + "/" : "");
       show(bar(), h("div", { class: "panel" }, h("div", { class: "score" }, score + "/" + N), h("h2", {}, t),
         h("p", { class: "sub" }, "It's better with people. Start a room and your friends write the wrong answers."),
         h("div", { class: "row" }, h("button", { class: "btn", onclick: function () { entry("host"); } }, "Play online with friends"),
-          h("button", { class: "link", onclick: function () { share(this, "I got " + score + "/" + N + " on crdgm, the startup bluffing game. " + t, "https://doppelgifter.com/crdgm/"); } }, "Share score"),
+          h("a", { class: "btn alt", style: "background:var(--sun)", target: "_blank", rel: "noopener", href: "https://x.com/intent/post?" + new URLSearchParams({ text: brag, url: link }) }, "Post my score on X"),
+          h("button", { class: "link", onclick: function () { share(this, brag, link); } }, "Share it elsewhere"),
           h("button", { class: "link", onclick: solo }, "Play again")), boxPitch()));
     }
     deal();
@@ -196,11 +225,12 @@
     var host = mode === "host", btn = h("button", { class: "btn" }, host ? "Open the room" : "Join");
     show(bar(), h("form", { class: "panel", onsubmit: function (e) {
       e.preventDefault(); btn.disabled = true; msg.textContent = "";
-      (host ? rpc("create", { p_name: name.value, p_rounds: +rounds.value, p_key: hostKey, p_email: email.value }) : rpc("join", { p_code: codeIn.value, p_name: name.value }))
+      (host ? rpc("create", { p_name: name.value, p_rounds: +rounds.value, p_key: hostKey, p_email: email.value, p_packs: on }) : rpc("join", { p_code: codeIn.value, p_name: name.value }))
         .then(function (r) { enter(r); }).catch(function (err) { msg.textContent = oops(err); btn.disabled = false; });
     } }, h("h2", {}, host ? "Start a room" : "Join a room"),
-      host ? h("p", { class: "sub" }, "2 to 10 players, 3 rounds, everyone on their own phone.") : [h("label", { for: "gcode" }, "Room code"), codeIn],
+      host ? h("p", { class: "sub" }, "2 to 10 players" + (hostKey ? "" : ", 3 rounds") + ", everyone on their own phone.") : [h("label", { for: "gcode" }, "Room code"), codeIn],
       h("label", { for: "gname" }, "Your name"), name,
+      host ? packPicker(on, function (ids) { on = ids; }) : null,
       host && hostKey ? [h("label", { for: "grounds" }, "Length"), rounds] : null,
       host && !hostKey ? [h("label", { for: "gemail" }, "Your email"), email, h("p", { class: "count", style: "text-align:left" }, "We'll email you when the boxed card game is on sale.")] : null,
       h("div", { class: "row" }, btn), msg));
@@ -244,18 +274,22 @@
   function paint(s) {
     endsAt = Date.now() + s.secs * 1000;
     // Rebuild the screen only when something you act on changed, so typing is never interrupted.
-    var key = [s.phase, s.round, s.mine, s.myvote].join("|") + (s.phase === "lobby" ? s.players.map(function (p) { return p.id + p.here; }) : "");
+    var key = [s.phase, s.round, s.mine, s.myvote, s.host || s.packs].join("|") + (s.phase === "lobby" ? s.players.map(function (p) { return p.id + p.here; }) : "");
     if (key === lastKey) { var ul = game.querySelector(".people"); if (ul) ul.replaceWith(people(s, true)); clock(); return; }
     var typed = s.phase === "write" && game.querySelector("textarea"); // keep a draft across an edit
     lastKey = key;
     var msg = h("p", { class: "msg", role: "alert" });
     var head = h("span", {}, s.code + ", round " + s.round + " of " + s.rounds), timer = h("span", { class: "clock", role: "timer" });
 
+    // The host switches packs before each game; everyone else sees what's on.
+    var packs = s.host ? packPicker(s.packs, function (ids) { on = ids; act("packs", s, ids.join(","), msg).catch(function () {}); })
+      : h("p", { class: "sub" }, "Packs: " + packNames(s.packs));
+
     if (s.phase === "lobby") {
       var url = location.origin + location.pathname + "?room=" + s.code, ready = s.players.filter(function (p) { return p.here; }).length > 1;
       var go = h("button", { class: "btn", disabled: !ready, onclick: function () { go.disabled = true; act("start", s, null, msg).catch(function () { go.disabled = false; }); } }, "Start the game");
       show(bar(), h("div", { class: "panel" }, h("h2", {}, "Room code"), h("div", { class: "code" }, s.code), people(s),
-        h("div", { class: "row" }, s.host ? go : null, h("button", { class: "btn alt", style: "background:var(--sun)", onclick: function () { share(this, "Join my crdgm room, code " + s.code + ".", url); } }, "Invite people")),
+        h("div", { class: "row" }, s.host ? go : null, h("button", { class: "btn alt", style: "background:var(--sun)", onclick: function () { share(this, "Join my crdgm room, code " + s.code + ".", url); } }, "Invite people")), packs,
         h("p", { class: "sub" }, s.host ? (ready ? "Start when everyone's in." : "You need at least one more player.") : "Waiting for the host to start."), msg));
     } else if (s.phase === "write") {
       if (s.mine && !typed) {
@@ -294,7 +328,7 @@
       show(bar(h("span", {}, s.code)), h("div", { class: "panel" }, h("h2", {}, top.length > 1 ? "It's a tie: " + top.map(function (p) { return p.name; }).join(" and ") : top[0].name + " is the best liar here"), table(s),
         h("div", { class: "row" }, s.host ? again : h("p", {}, "The host can start another round."),
           h("button", { class: "link", onclick: function () { close(); $("mint").scrollIntoView(); } }, "Mint your own card")),
-        msg, boxPitch()));
+        packs, msg, boxPitch()));
     }
     clock();
   }
@@ -303,11 +337,18 @@
   $("taste").addEventListener("click", solo);
   $("host").addEventListener("click", function () { entry("host"); });
   $("join").addEventListener("click", function () { entry("join"); });
+  $("packhost").addEventListener("click", function () { entry("host"); });
+  $("packsolo").addEventListener("click", solo);
   var saved = null; try { saved = JSON.parse(sessionStorage.getItem("crdgm")); } catch (e) {}
   var params = new URLSearchParams(location.search), invite = (params.get("room") || "").toUpperCase().slice(0, 4);
   hostKey = params.get("key") || "";
+  // /crdgm/a16z/ and friends land here as ?pack=a16z and go straight into that pack.
+  var asked = (params.get("pack") || "").split(","), wanted = PACKS.map(function (p) { return p.id; }).filter(function (id) { return asked.indexOf(id) >= 0; });
+  if (wanted.length) on = wanted;
+  sitePacks();
   if (hostKey) history.replaceState(null, "", location.pathname); // keep the key out of shared links
   if (saved && (!invite || invite === saved.code)) enter(saved);
   else if (invite) entry("join", invite);
+  else if (wanted.length) solo();
   else if (hostKey) entry("host");
 })();
